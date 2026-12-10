@@ -209,6 +209,11 @@ export interface Insights {
   location_breakdown: { location: string; employee_count: number }[]
 }
 
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  text: string
+}
+
 export interface PersonalInsights {
   department: string
   mine: {

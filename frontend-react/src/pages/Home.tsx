@@ -27,9 +27,10 @@ export function Home({ employee }: { employee: Employee }) {
   const [media, setMedia] = useState<MediaItem[]>([])
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const [uploading, setUploading] = useState<'photo' | 'video' | null>(null)
+  const [posting, setPosting] = useState(false)
   const [caption, setCaption] = useState('')
   const [burstId, setBurstId] = useState<number | null>(null)
+  const [draft, setDraft] = useState<{ file: File; kind: 'photo' | 'video'; previewUrl: string } | null>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
 
@@ -79,7 +80,7 @@ export function Home({ employee }: { employee: Employee }) {
     setTimeout(() => setCopied(false), 1800)
   }
 
-  const handleUpload = async (kind: 'photo' | 'video', file: File | undefined) => {
+  const pickFile = (kind: 'photo' | 'video', file: File | undefined) => {
     if (!file) return
     setUploadError(null)
     const maxBytes = kind === 'photo' ? MAX_PHOTO_BYTES : MAX_VIDEO_BYTES
@@ -87,16 +88,33 @@ export function Home({ employee }: { employee: Employee }) {
       setUploadError(`That ${kind} is over the ${Math.round(maxBytes / (1024 * 1024))}MB limit.`)
       return
     }
-    setUploading(kind)
+    if (draft) URL.revokeObjectURL(draft.previewUrl)
+    setDraft({ file, kind, previewUrl: URL.createObjectURL(file) })
+  }
+
+  const clearDraft = () => {
+    if (draft) URL.revokeObjectURL(draft.previewUrl)
+    setDraft(null)
+  }
+
+  const submitPost = async () => {
+    if (!draft) return
+    setUploadError(null)
+    setPosting(true)
     try {
-      const result = await api.upload<{ storage_location?: string }>(`/employees/${employee.id}/${kind}`, file, { caption })
+      const result = await api.upload<{ storage_location?: string }>(
+        `/employees/${employee.id}/${draft.kind}`,
+        draft.file,
+        { caption },
+      )
       if (result.storage_location) console.info(`Uploaded to: ${result.storage_location}`)
       setCaption('')
+      clearDraft()
       await loadMedia()
     } catch (e) {
       setUploadError((e as Error).message)
     } finally {
-      setUploading(null)
+      setPosting(false)
     }
   }
 
@@ -124,8 +142,8 @@ export function Home({ employee }: { employee: Employee }) {
 
   return (
     <div className="home-page">
-      <input ref={photoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleUpload('photo', e.target.files?.[0])} />
-      <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => handleUpload('video', e.target.files?.[0])} />
+      <input ref={photoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { pickFile('photo', e.target.files?.[0]); e.target.value = '' }} />
+      <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => { pickFile('video', e.target.files?.[0]); e.target.value = '' }} />
 
       <div className="home-composer">
         <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
@@ -138,14 +156,31 @@ export function Home({ employee }: { employee: Employee }) {
             rows={1}
           />
         </div>
-        <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
-          <button className="home-composer-action" disabled={uploading === 'photo'} onClick={() => photoInputRef.current?.click()}>
-            <span className="home-composer-action-icon photo">🖼️</span>
-            <span>{uploading === 'photo' ? 'Uploading…' : 'Photo'}</span>
-          </button>
-          <button className="home-composer-action" disabled={uploading === 'video'} onClick={() => videoInputRef.current?.click()}>
-            <span className="home-composer-action-icon video">🎬</span>
-            <span>{uploading === 'video' ? 'Uploading…' : 'Video'}</span>
+
+        {draft && (
+          <div className="home-composer-draft">
+            {draft.kind === 'photo' ? (
+              <img src={draft.previewUrl} alt="Selected photo" />
+            ) : (
+              <video src={draft.previewUrl} controls />
+            )}
+            <button className="home-composer-draft-remove" onClick={clearDraft} aria-label="Remove">✕</button>
+          </div>
+        )}
+
+        <div className="row" style={{ justifyContent: 'space-between', marginTop: 10 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="home-composer-action" disabled={posting} onClick={() => photoInputRef.current?.click()}>
+              <span className="home-composer-action-icon photo">🖼️</span>
+              <span>Photo</span>
+            </button>
+            <button className="home-composer-action" disabled={posting} onClick={() => videoInputRef.current?.click()}>
+              <span className="home-composer-action-icon video">🎬</span>
+              <span>Video</span>
+            </button>
+          </div>
+          <button className="btn btn-primary home-composer-post" disabled={!draft || posting} onClick={submitPost}>
+            {posting ? 'Posting…' : '🚀 Post'}
           </button>
         </div>
       </div>

@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.routers import (
     auth,
+    chat,
     communities,
     connections,
     employees,
@@ -34,7 +35,7 @@ def startup() -> None:
     init_db()
 
 
-for router in (auth, employees, connections, communities, missions, play, knowledge, insights, narrate, profile_media):
+for router in (auth, employees, connections, communities, missions, play, knowledge, insights, narrate, chat, profile_media):
     app.include_router(router.router)
 app.include_router(profile_media.feed_router)
 
