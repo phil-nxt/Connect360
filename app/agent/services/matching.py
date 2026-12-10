@@ -15,12 +15,16 @@ def find_matches(employee_id: int, limit: int = 10, weights: dict | None = None)
         if not candidate:
             continue
         match = weighted_match_score(seeker, candidate, weights)
+        seeker_interests = {i.lower(): i for i in seeker.get("interests", [])}
+        candidate_interests = {i.lower() for i in candidate.get("interests", [])}
+        shared = [seeker_interests[k] for k in seeker_interests.keys() & candidate_interests]
         results.append(
             {
                 "employee": candidate,
                 "score_percent": match["score_percent"],
                 "signals": match["signals"],
                 "weights": match["weights"],
+                "shared_interests": shared,
             }
         )
     results.sort(key=lambda r: r["score_percent"], reverse=True)

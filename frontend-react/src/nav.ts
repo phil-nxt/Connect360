@@ -1,6 +1,7 @@
 export const NAV_PAGES = [
   { key: 'home', icon: '⌂', title: 'Home' },
   { key: 'people', icon: '◎', title: 'Swipe to Connect' },
+  { key: 'requests', icon: '📨', title: 'Requests Inbox' },
   { key: 'opportunities', icon: '✦', title: 'Opportunity Radar' },
   { key: 'missions', icon: '◈', title: 'Shared Missions' },
   { key: 'passport', icon: '✧', title: 'Stamp Passport' },

@@ -32,6 +32,9 @@ def find_employee_matches(employee_id: int, limit: int = 5) -> dict:
                 "work_mode": m["employee"]["work_mode"],
                 "skills_offer": m["employee"]["skills_offer"],
                 "interests": m["employee"]["interests"],
+                "shared_interests": m["shared_interests"],
+                "is_mentor": bool((m["employee"].get("mentoring") or {}).get("is_mentor")),
+                "is_mentee": bool((m["employee"].get("mentoring") or {}).get("is_mentee")),
                 "score_percent": m["score_percent"],
                 "why": explain_signals(m["signals"]),
             }

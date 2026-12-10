@@ -15,14 +15,20 @@ import { Growth } from './pages/Growth'
 import { Knowledge } from './pages/Knowledge'
 import { Insights } from './pages/Insights'
 import { Profile } from './pages/Profile'
+import { Login } from './pages/Login'
+import { Requests } from './pages/Requests'
 
 function Shell() {
   const [page, setPage] = useState<PageKey>('home')
   const [showCheckin, setShowCheckin] = useState(false)
-  const { employee, loading } = useEmployee()
+  const { employee, loading, isLoggedIn } = useEmployee()
 
-  if (loading || !employee) {
+  if (loading) {
     return <div style={{ padding: 40 }}>Loading Connect360…</div>
+  }
+
+  if (!isLoggedIn || !employee) {
+    return <Login />
   }
 
   const renderPage = () => {
@@ -31,6 +37,8 @@ function Shell() {
         return <Home employee={employee} />
       case 'people':
         return <People employee={employee} />
+      case 'requests':
+        return <Requests employee={employee} />
       case 'opportunities':
         return <Opportunities employee={employee} />
       case 'missions':

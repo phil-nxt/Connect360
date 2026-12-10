@@ -5,6 +5,9 @@ import type { Employee } from '../types'
 interface EmployeeContextValue {
   employees: Employee[]
   employee: Employee | null
+  isLoggedIn: boolean
+  login: (id: number) => void
+  logout: () => void
   setEmployeeId: (id: number) => void
   refreshEmployees: () => void
   loading: boolean
@@ -18,16 +21,13 @@ export function EmployeeProvider({ children }: { children: ReactNode }) {
     const stored = localStorage.getItem('c360_employee_id')
     return stored ? Number(stored) : null
   })
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => localStorage.getItem('c360_logged_in') === '1')
   const [loading, setLoading] = useState(true)
 
   const load = () => {
     api.get<Employee[]>('/employees').then((list) => {
       setEmployees(list)
       setLoading(false)
-      if (employeeId === null) {
-        const ananya = list.find((e) => e.name === 'Ananya Jay') ?? list[0]
-        if (ananya) setEmployeeId(ananya.id)
-      }
     })
   }
 
@@ -37,13 +37,26 @@ export function EmployeeProvider({ children }: { children: ReactNode }) {
     if (employeeId !== null) localStorage.setItem('c360_employee_id', String(employeeId))
   }, [employeeId])
 
+  const login = (id: number) => {
+    setEmployeeId(id)
+    setIsLoggedIn(true)
+    localStorage.setItem('c360_logged_in', '1')
+  }
+
+  const logout = () => {
+    setIsLoggedIn(false)
+    localStorage.removeItem('c360_logged_in')
+  }
+
   const employee = useMemo(
     () => employees.find((e) => e.id === employeeId) ?? null,
     [employees, employeeId],
   )
 
   return (
-    <EmployeeContext.Provider value={{ employees, employee, setEmployeeId, refreshEmployees: load, loading }}>
+    <EmployeeContext.Provider
+      value={{ employees, employee, isLoggedIn, login, logout, setEmployeeId, refreshEmployees: load, loading }}
+    >
       {children}
     </EmployeeContext.Provider>
   )

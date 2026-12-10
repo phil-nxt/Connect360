@@ -2,7 +2,7 @@ import { NAV_PAGES, type PageKey } from '../nav'
 import { useEmployee } from '../context/EmployeeContext'
 
 export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: PageKey) => void }) {
-  const { employees, employee, setEmployeeId } = useEmployee()
+  const { employee, logout } = useEmployee()
 
   return (
     <aside className="sidebar">
@@ -29,23 +29,16 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
         recognition opportunities.
       </div>
       <details className="role-switcher">
-        <summary>🔧 Demo user / role switcher</summary>
+        <summary>🔧 Signed in as {employee?.name}</summary>
         <p className="meta" style={{ marginTop: 6 }}>Workshop demo only — not production authentication.</p>
-        <select
-          value={employee?.id ?? ''}
-          onChange={(e) => setEmployeeId(Number(e.target.value))}
-        >
-          {employees.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.name}
-            </option>
-          ))}
-        </select>
         {employee && (
           <div className="meta">
             Role: {employee.user_role} · Dept: {employee.department} · Location: {employee.location}
           </div>
         )}
+        <button className="btn btn-ghost" style={{ marginTop: 10, width: '100%' }} onClick={logout}>
+          Switch account
+        </button>
       </details>
     </aside>
   )

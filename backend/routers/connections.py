@@ -25,6 +25,10 @@ class RespondBody(BaseModel):
     accept: bool
 
 
+class MentoringSessionRespondBody(BaseModel):
+    status: str  # 'confirmed' or 'cancelled'
+
+
 class MentoringSessionBody(BaseModel):
     mentor_id: int
     mentee_id: int
@@ -47,7 +51,7 @@ def respond_to_request(request_id: int, body: RespondBody):
 def list_requests(employee_id: int, direction: str = "incoming"):
     if direction == "sent":
         return _connections.sent_requests(employee_id)
-    return _connections.requests_for(employee_id)
+    return _connections.requests_for_detailed(employee_id)
 
 
 @router.get("/employees/{employee_id}/connections")
@@ -65,7 +69,15 @@ def create_mentoring_session(body: MentoringSessionBody):
 
 @router.get("/employees/{employee_id}/mentoring-sessions")
 def list_mentoring_sessions(employee_id: int):
-    return _connections.mentoring_sessions_for(employee_id)
+    return _connections.mentoring_sessions_for_detailed(employee_id)
+
+
+@router.post("/mentoring-sessions/{session_id}/respond")
+def respond_to_mentoring_session(session_id: int, body: MentoringSessionRespondBody):
+    if body.status not in ("confirmed", "cancelled"):
+        return {"error": "status must be 'confirmed' or 'cancelled'"}
+    _connections.respond_to_mentoring_session(session_id, body.status)
+    return {"session_id": session_id, "status": body.status}
 
 
 @router.get("/conversation-starters")

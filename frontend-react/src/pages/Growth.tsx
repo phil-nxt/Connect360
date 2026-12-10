@@ -53,6 +53,13 @@ export function Growth({ employee }: { employee: Employee }) {
             <div>
               <div style={{ fontWeight: 700 }}>{m.name}</div>
               <div className="muted">{m.role_title}</div>
+              {m.shared_interests.length > 0 && (
+                <div style={{ marginTop: 4 }}>
+                  {m.shared_interests.map((i) => (
+                    <span className="tag gold" key={i}>{i}</span>
+                  ))}
+                </div>
+              )}
               <div className="reason">{m.why.join(' · ')}</div>
             </div>
             <button

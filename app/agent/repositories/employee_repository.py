@@ -6,6 +6,9 @@ class EmployeeRepository(BaseRepository):
     def get_by_id(self, employee_id: int) -> dict | None:
         return self.fetch_one("SELECT * FROM employees WHERE id = ?", (employee_id,))
 
+    def get_by_email(self, email: str) -> dict | None:
+        return self.fetch_one("SELECT * FROM employees WHERE lower(email) = lower(?)", (email.strip(),))
+
     def list_all(self) -> list[dict]:
         return self.fetch_all("SELECT * FROM employees ORDER BY name")
 
@@ -112,6 +115,24 @@ class EmployeeRepository(BaseRepository):
         employee["learning_goals"] = self.get_learning_goals(employee_id)
         employee["mentoring"] = self.get_mentoring_preferences(employee_id)
         return employee
+
+    def directory(self) -> list[dict]:
+        """Lightweight profile for every employee, used by the login screen so account
+        selection can be made by role (mentor/mentee) and interests, not just a name."""
+        employees = self.list_all()
+        result = []
+        for employee in employees:
+            row = dict(employee)
+            row["interests"] = self.get_interests(row["id"])
+            row["mentoring"] = self.get_mentoring_preferences(row["id"])
+            result.append(row)
+        return result
+
+    def full_profile_by_email(self, email: str) -> dict | None:
+        row = self.get_by_email(email)
+        if not row:
+            return None
+        return self.full_profile(row["id"])
 
     def discoverable_candidates(self, exclude_employee_id: int) -> list[dict]:
         rows = self.fetch_all(

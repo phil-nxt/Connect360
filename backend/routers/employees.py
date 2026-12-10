@@ -30,6 +30,16 @@ def list_employees():
     return _employees.list_all()
 
 
+@router.get("/directory")
+def employee_directory(requested_by: int):
+    """Full roster with interests and mentoring prefs — restricted to HRBP/Admin accounts
+    so only they can see everyone's basic details; everyone else only sees their own."""
+    requester = _employees.get_by_id(requested_by)
+    if not requester or requester["user_role"] != "admin":
+        raise HTTPException(status_code=403, detail="Only HRBP/Admin accounts can view the full directory.")
+    return _employees.directory()
+
+
 @router.get("/{employee_id}")
 def get_employee(employee_id: int):
     employee = _employees.full_profile(employee_id)

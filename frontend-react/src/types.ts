@@ -11,12 +11,23 @@ export interface Employee {
   [key: string]: unknown
 }
 
+export interface MentoringPreferences {
+  is_mentor: number
+  is_mentee: number
+  preferred_mode: string
+}
+
 export interface FullProfile extends Employee {
   skills_offer: string[]
   skills_develop: string[]
   interests: string[]
   learning_goals: string[]
-  mentoring: { is_mentor: number; preference: string } | null
+  mentoring: MentoringPreferences | null
+}
+
+export interface DirectoryEntry extends Employee {
+  interests: string[]
+  mentoring: MentoringPreferences | null
 }
 
 export interface Match {
@@ -28,8 +39,39 @@ export interface Match {
   work_mode: string
   skills_offer: string[]
   interests: string[]
+  shared_interests: string[]
+  is_mentor: boolean
+  is_mentee: boolean
   score_percent: number
   why: string[]
+}
+
+export interface ConnectionRequest {
+  id: number
+  requester_id: number
+  recipient_id: number
+  reason: string
+  note: string
+  status: string
+  created_at: string
+  requester_name: string
+  requester_role_title: string
+  requester_department: string
+  requester_avatar_initials: string
+}
+
+export interface MentoringSession {
+  id: number
+  mentor_id: number
+  mentee_id: number
+  mode: string
+  topic: string
+  status: string
+  created_at: string
+  mentor_name: string
+  mentor_avatar_initials: string
+  mentee_name: string
+  mentee_avatar_initials: string
 }
 
 export interface Opportunity {
