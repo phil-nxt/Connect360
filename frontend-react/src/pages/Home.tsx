@@ -251,9 +251,9 @@ export function Home({ employee }: { employee: Employee }) {
           <div className="modal home-media-modal" onClick={(e) => e.stopPropagation()}>
             {activeMedia.employee_name && <div className="muted" style={{ marginBottom: 8 }}>Posted by {activeMedia.employee_name}</div>}
             {activeMedia.media_type === 'photo' ? (
-              <img src={mediaUrl(activeMedia.url)} alt={activeMedia.original_name ?? 'Photo'} />
+              <img src={mediaUrl(activeMedia.url ?? '')} alt={activeMedia.original_name ?? 'Photo'} />
             ) : (
-              <video src={mediaUrl(activeMedia.url)} controls autoPlay />
+              <video src={mediaUrl(activeMedia.url ?? '')} controls autoPlay />
             )}
             <button className="btn btn-secondary" style={{ marginTop: 14 }} onClick={() => setActiveMedia(null)}>
               Close

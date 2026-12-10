@@ -136,7 +136,7 @@ export function Profile({ employee }: { employee: Employee }) {
       <div className="card profile-banner-card">
         <div className="profile-banner-identity">
           {coverPhoto ? (
-            <img className="profile-photo" src={mediaUrl(coverPhoto.url)} alt={profile.name} />
+            <img className="profile-photo" src={mediaUrl(coverPhoto.url ?? '')} alt={profile.name} />
           ) : (
             <div className="avatar profile-photo-fallback">{profile.avatar_initials}</div>
           )}
@@ -235,7 +235,7 @@ export function Profile({ employee }: { employee: Employee }) {
           <div className="media-grid" style={{ marginTop: 14 }}>
             {photos.map((m) => (
               <div key={m.id} className="media-grid-cell">
-                <img className="media-grid-item" src={mediaUrl(m.url)} alt={m.original_name ?? 'Profile photo'} />
+                <img className="media-grid-item" src={mediaUrl(m.url ?? '')} alt={m.original_name ?? 'Profile photo'} />
                 <button
                   className="media-grid-delete"
                   disabled={deletingId === m.id}
@@ -258,7 +258,7 @@ export function Profile({ employee }: { employee: Employee }) {
           <div className="media-grid" style={{ marginTop: 14 }}>
             {videos.map((m) => (
               <div key={m.id} className="media-grid-cell">
-                <video className="media-grid-item" src={mediaUrl(m.url)} controls />
+                <video className="media-grid-item" src={mediaUrl(m.url ?? '')} controls />
                 <button
                   className="media-grid-delete"
                   disabled={deletingId === m.id}

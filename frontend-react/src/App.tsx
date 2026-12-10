@@ -7,6 +7,7 @@ import { CheckinDialog } from './components/CheckinDialog'
 import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ChatWidget } from './components/ChatWidget'
+import { AskDgsWidget } from './components/AskDgsWidget'
 import { SceneryBackdrop, PetalField, Vignette, ChapterCard } from './components/Scenery'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
@@ -17,7 +18,6 @@ import { HobbyClubs } from './pages/HobbyClubs'
 import { Passport } from './pages/Passport'
 import { PlayLearn } from './pages/PlayLearn'
 import { Growth } from './pages/Growth'
-import { Knowledge } from './pages/Knowledge'
 import { Insights } from './pages/Insights'
 import { Profile } from './pages/Profile'
 import { Login } from './pages/Login'
@@ -66,8 +66,6 @@ function Shell() {
         return <PlayLearn employee={employee} />
       case 'growth':
         return <Growth employee={employee} />
-      case 'knowledge':
-        return <Knowledge />
       case 'insights':
         return <Insights employee={employee} />
       case 'profile':
@@ -96,6 +94,7 @@ function Shell() {
         {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
         <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
         <ChatWidget page={page} employee={employee} onNavigate={setPage} />
+        <AskDgsWidget />
       </div>
     </>
   )

@@ -13,7 +13,6 @@ const SUGGESTIONS: Record<PageKey, string[]> = {
   passport: ['How do I earn the next stamp?', 'What is Impact XP used for?'],
   play: ['How do I earn the Curious Mind stamp?', 'How many XP is a quiz question worth?'],
   growth: ['How do I request a mentoring session?', 'Who are the available managers?'],
-  knowledge: ['What is the hybrid work policy?', 'How do I claim expenses?'],
   insights: ['What do these engagement metrics mean?', 'Is this data about me personally?'],
   profile: ['How do I control what is discoverable about me?', 'How do I update my skills?'],
 }
@@ -31,7 +30,6 @@ function sessionId(): string {
 export function ChatWidget({
   page,
   employee,
-  onNavigate,
 }: {
   page: PageKey
   employee: Employee
@@ -138,15 +136,9 @@ export function ChatWidget({
               Send
             </button>
           </div>
-          {page !== 'knowledge' && (
-            <div className="muted" style={{ fontSize: 11, padding: '0 14px 10px' }}>
-              Policy question?{' '}
-              <span style={{ cursor: 'pointer', fontWeight: 700 }} onClick={() => onNavigate('knowledge')}>
-                Open Ask DGS
-              </span>{' '}
-              for the full knowledge base view.
-            </div>
-          )}
+          <div className="muted" style={{ fontSize: 11, padding: '0 14px 10px' }}>
+            Policy question? Use the ❔ Ask DGS icon in the bottom-left for the full knowledge base view.
+          </div>
         </div>
       )}
     </>

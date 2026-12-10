@@ -44,7 +44,6 @@ export function Knowledge() {
 
   return (
     <div>
-      <h1>Ask DGS</h1>
       <p className="muted">Search the approved knowledge base for policy, process and growth questions.</p>
 
       <div className="card">
@@ -99,7 +98,7 @@ export function Knowledge() {
         </p>
       </div>
 
-      <div className="grid grid-3">
+      <div className="grid">
         {CATEGORIES.map((c) => (
           <div key={c.title} className="card">
             <b>{c.icon} {c.title}</b>
