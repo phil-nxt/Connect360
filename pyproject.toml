@@ -1,11 +1,13 @@
 [project]
-name = "connect360-frontend"
+name = "connect360-backend"
 version = "0.1.0"
-description = "Connect360 Streamlit frontend (local demo UI for the Connect360 Strands agent)"
+description = "Connect360 FastAPI backend (wraps the Connect360 Strands agent's services/repositories as REST endpoints for the React frontend)"
 requires-python = ">=3.10"
 dependencies = [
-    "streamlit>=1.38",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
     "boto3>=1.34",
+    "pydantic>=2.8",
 ]
 
 [tool.uv]

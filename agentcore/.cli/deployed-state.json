@@ -1,0 +1,10 @@
+{
+  "targets": {
+    "default": {
+      "resources": {
+        "credentials": {}
+      },
+      "stackArn": "arn:aws:cloudformation:us-west-2:749433674401:stack/AgentCore-Connect360-default/3007d350-f47b-11f1-a783-02ffe145cf1b"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+import { useState } from 'react'
+import './styles.css'
+import { EmployeeProvider, useEmployee } from './context/EmployeeContext'
+import { Sidebar } from './components/Sidebar'
+import { Topbar } from './components/Topbar'
+import { CheckinDialog } from './components/CheckinDialog'
+import type { PageKey } from './nav'
+import { Home } from './pages/Home'
+import { People } from './pages/People'
+import { Opportunities } from './pages/Opportunities'
+import { Missions } from './pages/Missions'
+import { Passport } from './pages/Passport'
+import { PlayLearn } from './pages/PlayLearn'
+import { Growth } from './pages/Growth'
+import { Knowledge } from './pages/Knowledge'
+import { Insights } from './pages/Insights'
+import { Profile } from './pages/Profile'
+
+function Shell() {
+  const [page, setPage] = useState<PageKey>('home')
+  const [showCheckin, setShowCheckin] = useState(false)
+  const { employee, loading } = useEmployee()
+
+  if (loading || !employee) {
+    return <div style={{ padding: 40 }}>Loading Connect360…</div>
+  }
+
+  const renderPage = () => {
+    switch (page) {
+      case 'home':
+        return <Home employee={employee} />
+      case 'people':
+        return <People employee={employee} />
+      case 'opportunities':
+        return <Opportunities employee={employee} />
+      case 'missions':
+        return <Missions employee={employee} />
+      case 'passport':
+        return <Passport employee={employee} />
+      case 'play':
+        return <PlayLearn employee={employee} />
+      case 'growth':
+        return <Growth employee={employee} />
+      case 'knowledge':
+        return <Knowledge />
+      case 'insights':
+        return <Insights employee={employee} />
+      case 'profile':
+        return <Profile employee={employee} />
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <Sidebar page={page} onNavigate={setPage} />
+      <main className="main">
+        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
+        {renderPage()}
+      </main>
+      {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <EmployeeProvider>
+      <Shell />
+    </EmployeeProvider>
+  )
+}

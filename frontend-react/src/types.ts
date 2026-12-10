@@ -1,0 +1,106 @@
+export interface Employee {
+  id: number
+  name: string
+  email: string
+  role_title: string
+  department: string
+  location: string
+  work_mode: string
+  user_role: string
+  avatar_initials: string
+  [key: string]: unknown
+}
+
+export interface FullProfile extends Employee {
+  skills_offer: string[]
+  skills_develop: string[]
+  interests: string[]
+  learning_goals: string[]
+  mentoring: { is_mentor: number; preference: string } | null
+}
+
+export interface Match {
+  employee_id: number
+  name: string
+  role_title: string
+  department: string
+  location: string
+  work_mode: string
+  skills_offer: string[]
+  interests: string[]
+  score_percent: number
+  why: string[]
+}
+
+export interface Opportunity {
+  type: 'mentor' | 'community' | 'mission'
+  title: string
+  target: Record<string, unknown>
+  score_percent: number
+  why: string[]
+}
+
+export interface Community {
+  id: number
+  name: string
+  description: string
+  category: string
+  member_count: number
+}
+
+export interface Mission {
+  id: number
+  title: string
+  description: string
+  category: string
+  duration_days: number
+  difficulty: string
+  points_available: number
+  completion_criteria: string
+  status: string
+}
+
+export interface Achievement {
+  id: number
+  code: string
+  name: string
+  description: string
+  icon: string
+  earned_at?: string
+}
+
+export interface Passport {
+  xp: number
+  earned: Achievement[]
+  locked: Achievement[]
+}
+
+export interface Quiz {
+  id: number
+  title: string
+  description: string
+}
+
+export interface QuizQuestion {
+  id: number
+  quiz_id: number
+  question: string
+  options: string[]
+  correct_index: number
+}
+
+export interface Insights {
+  active_employees: number
+  meaningful_connections: number
+  cross_team_connections: number
+  mentoring_participation: number
+  community_participation: number
+  mission_completion_rate: number
+  knowledge_contributions: number
+  recognition_activity: number
+  learning_participation: number
+  participation_by_work_mode: Record<string, number>
+  contribution_mix: Record<string, number>
+  department_breakdown: { department: string; employee_count: number }[]
+  location_breakdown: { location: string; employee_count: number }[]
+}

@@ -1,73 +1,95 @@
 # Connect360 — Discover · Connect · Grow
 
-An AI-powered employee experience platform for Dentsu, built on Amazon Bedrock AgentCore
-(Strands agent) + a Streamlit frontend + SQLite. This is a workshop/demo build — see
-"Known limitations" below before treating anything here as production.
+An AI-powered employee experience platform for Dentsu: a FastAPI backend wrapping a deterministic
+Python business layer, a React frontend, and an Amazon Bedrock AgentCore (Strands) agent for
+AI reasoning/narration. This is a workshop/demo build — see "Known limitations" before treating
+anything here as production.
 
 ## Architecture
 
 ```
 Connect360/
-├── app.py                  # Streamlit entrypoint (root UI)
-├── frontend/                # One module per nav page + shared styling/nav/demo-user switcher
-│   ├── common.py            # CSS, sidebar nav, demo role switcher, weekly check-in dialog
-│   ├── bedrock_helper.py     # Thin Bedrock Converse wrapper used to *narrate* precomputed facts
-│   └── home.py, people.py, opportunities.py, missions.py, passport.py,
-│       play_learn.py, growth.py, knowledge.py, insights.py, profile.py
+├── backend/                  # FastAPI app — REST endpoints wrapping the agent's own code
+│   ├── main.py                 # App wiring, CORS, startup DB init
+│   ├── deps.py                 # sys.path setup into app/agent + demo DB bootstrap
+│   └── routers/                 # employees, connections, communities, missions, play,
+│                                  knowledge, insights, narrate — one module per domain
 │
-└── app/agent/                # The AgentCore CodeZip deployment unit (Strands agent)
-    ├── main.py                # Agent entrypoint — wires all 17 tools + system prompt
-    ├── database/
-    │   ├── schema.sql          # 25-table SQLite schema
-    │   ├── db.py                # Connection management + init
-    │   └── seed.py              # Fictional demo data (Ananya Jay end-to-end scenario)
-    ├── repositories/            # One repository per domain area (pure SQL, no business logic)
-    ├── services/                 # Deterministic business logic: scoring, matching,
-    │                              recommendation, gamification, analytics
-    └── tools/                    # 6 Strands @tool-decorated modules the agent calls
+├── frontend-react/            # Vite + React + TypeScript SPA (replaces the earlier Streamlit UI)
+│   └── src/
+│       ├── api.ts, types.ts      # typed fetch client
+│       ├── context/               # current "logged in" demo employee + role switcher
+│       ├── components/            # Sidebar, Topbar, CheckinDialog, shared widgets
+│       └── pages/                  # one component per nav module (10 total)
+│
+└── app/agent/                 # The AgentCore CodeZip deployment unit (Strands agent)
+    ├── main.py                  # Agent entrypoint — wires all 17 tools + system prompt
+    ├── database/                 # schema.sql (25 tables), db.py, seed.py (Ananya Jay demo data)
+    ├── repositories/              # One repository per domain area (pure SQL, no business logic)
+    ├── services/                   # Deterministic business logic: scoring, matching,
+    │                                 recommendation, gamification, analytics
+    └── tools/                      # 6 Strands @tool-decorated modules the agent calls
 ```
 
-**Why two Python environments?** `app/agent` is the unit AgentCore deploys as a CodeZip —
-it owns `database/`, `repositories/`, `services/`, and `tools/` so they ship with the agent.
-The root-level Streamlit app is local-only; it adds `app/agent` to `sys.path` and imports the
-same repositories/services/tools directly (no HTTP hop) for local demo speed. `tools/_compat.py`
-lets the tool modules import cleanly in both environments, since only the agent env has
-`strands` installed.
+**Why does the backend import from `app/agent`?** `app/agent` is the unit AgentCore deploys as a
+CodeZip — it owns `database/`, `repositories/`, `services/`, and `tools/`. The FastAPI backend
+(`backend/`) is a separate, local-only process; it adds `app/agent` to `sys.path` and calls the
+same repository/service/tool functions directly (no HTTP hop to the agent) for low-latency reads
+and writes. `tools/_compat.py` lets the tool modules import cleanly whether or not `strands` is
+installed, since only the AgentCore deploy environment needs it.
 
 ## Why Bedrock never computes a score
 
-Every match percentage, XP amount, and achievement-eligibility check is deterministic Python
-in `services/scoring.py`, `services/matching.py`, and `services/gamification.py`. Bedrock is
-used in two places only:
+Every match percentage, XP amount, and achievement-eligibility check is deterministic Python in
+`services/scoring.py`, `services/matching.py`, and `services/gamification.py`. Bedrock is used in
+two places only:
 1. **The Strands agent** (`app/agent/main.py`) — narrates tool outputs conversationally; its
    system prompt explicitly forbids recomputing a number.
-2. **`frontend/bedrock_helper.py`** — turns already-computed `why` reasons into a warm sentence
-   on dashboard/opportunity cards. If Bedrock is unreachable, it falls back to the raw reasons
-   list, so the UI still works without AWS credentials.
+2. **`backend/routers/narrate.py`** — turns already-computed `why` reasons into a warm sentence
+   for the React UI. If Bedrock is unreachable, it falls back to the raw reasons list, so the UI
+   still works without AWS credentials.
 
 ## Setup
 
-Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22 (via nvm) for the
-AgentCore CLI, AWS credentials with Bedrock access, region read from `$AWS_REGION`.
+Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22 (via nvm), AWS
+credentials with Bedrock access, region read from `$AWS_REGION`.
 
 ```bash
-# One-time: install the AgentCore CLI (needs Node 22+)
-nvm install 22 && nvm use 22
-npm install -g @aws/agentcore
-
 # Seed the demo database (resets it)
 cd app/agent
 uv run python -m database.seed
+cd ../..
 
-# Run the agent locally (Strands + Bedrock, port 8090 — 8080 is taken by Code Editor)
-agentcore dev --port 8090
-# curl -X POST http://127.0.0.1:8090/invocations -d '{"prompt": "..."}'
-
-# In another terminal: run the Streamlit UI
-cd ../..          # back to Connect360/
+# Run the FastAPI backend
 uv sync
-uv run streamlit run app.py --server.port 8502 --server.address 127.0.0.1
-# Open $WORKSHOP_URL/private-app/8502/
+uv run uvicorn backend.main:app --host 127.0.0.1 --port 8000
+# Open $WORKSHOP_URL/app/8000/api/health to sanity-check
+
+# In another terminal: run the React frontend
+cd frontend-react
+npm install   # first time only
+npm run dev
+# Open $WORKSHOP_URL/app/5173/
+```
+
+### Why nginx needs a dedicated rule for port 5173
+
+The workshop's nginx proxy normally strips the `/app/<port>/` prefix before forwarding to an app
+(so most apps can be built with no path-prefix awareness at all). A single-page app built with
+Vite needs the opposite: its `base` config must match the externally-visible prefix so that
+asset URLs resolve correctly, which requires nginx to preserve, not strip, that prefix for this
+one port. `/etc/nginx/conf.d/code-editor.conf` has a dedicated
+`location ^~ /app/5173/ { proxy_pass http://127.0.0.1:5173; }` block (no URI on `proxy_pass`, so
+nginx forwards the full original request path unchanged) ahead of the generic stripping rule.
+`vite.config.ts`'s `base: '/app/5173/'` and `frontend-react/src/api.ts`'s use of
+`import.meta.env.BASE_URL` both depend on this.
+
+### Running the Strands agent (optional — for direct agent interaction, not required for the UI)
+
+```bash
+cd app/agent
+agentcore dev --port 8091
+# curl -X POST http://127.0.0.1:8091/invocations -d '{"prompt": "Find Ananya a mentor and explain why."}'
 ```
 
 ### Deploying the agent
@@ -78,10 +100,10 @@ agentcore deploy
 agentcore invoke "Find Ananya a mentor and explain why."
 ```
 
-The Streamlit app itself is not deployed by AgentCore — it is a local demo UI. For a
-stakeholder-shareable UI, point `frontend/common.py`'s database path at the same SQLite file
-or swap the direct function calls for calls to the deployed agent's `/invocations` endpoint
-via `boto3.client("bedrock-agentcore")`.
+The FastAPI backend and React frontend are not deployed by AgentCore — they are a local demo UI.
+For a stakeholder-shareable UI, point `backend/deps.py`'s database path at the same SQLite file,
+or swap the direct function calls in `backend/routers/*.py` for calls to the deployed agent's
+`/invocations` endpoint via `boto3.client("bedrock-agentcore")`.
 
 ## Demo script: Ananya's end-to-end workflow
 
@@ -98,8 +120,8 @@ via `boto3.client("bedrock-agentcore")`.
 6. **Stamp Passport** reflects the new XP and any newly-earned achievement stamps.
 7. **Play & Learn** — answer a brain-spark quiz question for +5 XP and a shot at the Curious
    Mind / Brave Voice stamps.
-8. **Ask DGS** — ask "What is the hybrid work policy?" and get a cited, Bedrock-phrased answer
-   from the approved knowledge base (never an invented one).
+8. **Ask DGS** — ask "What is the hybrid work policy?" and get a cited answer from the approved
+   knowledge base (never an invented one).
 9. **Engagement Insights** (admin/manager only) shows aggregate, privacy-conscious metrics —
    never an individual ranking.
 10. **My Profile & Privacy** lets Ananya control what's discoverable and reset there.
@@ -109,8 +131,10 @@ with `uv run python -m database.seed`).
 
 ## Known limitations (by design, for a workshop prototype)
 
-- Demo user/role switching replaces real auth — clearly labelled as such in the sidebar.
+- Demo user/role switching (React sidebar select) replaces real auth — clearly labelled as such.
 - Ask DGS retrieval is keyword matching over seeded documents, not a production RAG pipeline.
 - Manager calendar slots are illustrative; real scheduling needs Outlook/calendar integration.
 - Only Bedrock, AgentCore, Lambda, S3, DynamoDB, and SQLite are used, per workshop scope — no
   Cognito, API Gateway, RDS, SQS/SNS/EventBridge, or other services were introduced.
+- The React app talks to the FastAPI backend directly (not through the deployed AgentCore
+  runtime) for local-demo speed; see "Deploying the agent" above for the production path.
