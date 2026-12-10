@@ -61,8 +61,14 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
       <div className="home-media-strip">
         {media.length === 0 ? (
           <button className="home-media-empty" onClick={() => onNavigate('profile')}>
-            <span>📷 🎬</span>
-            <span>Add photos & videos to your profile</span>
+            <span className="home-media-empty-logo">
+              <span className="brandmark home-media-empty-mark">C</span>
+              <span className="home-media-empty-badge">+</span>
+            </span>
+            <span className="home-media-empty-text">
+              <b>Add your first photo or video</b>
+              <small>Show up front and center on Connect360</small>
+            </span>
           </button>
         ) : (
           media.map((m) => (
