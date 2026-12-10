@@ -29,6 +29,41 @@ async function upload<T>(path: string, file: File, fields?: Record<string, strin
   return res.json() as Promise<T>
 }
 
+// Reads a `text/event-stream` response of `data: {...}\n\n` frames, calling onEvent per frame.
+async function stream(
+  path: string,
+  body: unknown,
+  onEvent: (data: Record<string, unknown>) => void,
+): Promise<void> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok || !res.body) {
+    throw await toError(res, 'POST', path)
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += decoder.decode(value, { stream: true })
+    const frames = buffer.split('\n\n')
+    buffer = frames.pop() ?? ''
+    for (const frame of frames) {
+      const line = frame.trim()
+      if (!line.startsWith('data:')) continue
+      try {
+        onEvent(JSON.parse(line.slice('data:'.length).trim()))
+      } catch {
+        // ignore malformed frame
+      }
+    }
+  }
+}
+
 export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown) =>
@@ -37,6 +72,7 @@ export const api = {
     request<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
   upload: <T>(path: string, file: File, fields?: Record<string, string>) => upload<T>(path, file, fields),
+  stream,
 }
 
 // Backend returns media URLs rooted at /api/media/... — resolve them under the same
