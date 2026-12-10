@@ -44,6 +44,7 @@ export function Onboarding({ employee }: { employee: Employee }) {
   const [form, setForm] = useState<FormState>(INITIAL)
   const [step, setStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
+  const [skipping, setSkipping] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const set = (key: keyof FormState) => (v: string) => setForm((prev) => ({ ...prev, [key]: v }))
@@ -163,6 +164,19 @@ export function Onboarding({ employee }: { employee: Employee }) {
     }
   }
 
+  const skip = async () => {
+    setSkipping(true)
+    setError(null)
+    try {
+      const updated = await api.post<Employee>(`/employees/${employee.id}/onboarding/skip`)
+      updateEmployee(updated)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setSkipping(false)
+    }
+  }
+
   const isLast = step === total - 1
 
   return (
@@ -204,6 +218,9 @@ export function Onboarding({ employee }: { employee: Employee }) {
             </button>
           )}
         </div>
+        <button className="btn btn-ghost" style={{ marginTop: 10, width: '100%', fontSize: 12.5 }} onClick={skip} disabled={skipping}>
+          {skipping ? 'Skipping…' : 'Skip for now — I\'ll fill this in later from My Profile'}
+        </button>
 
         <p className="muted" style={{ marginTop: 16, fontSize: 11.5 }}>
           Your answers power your Swipe to Connect matches and are visible to colleagues only as

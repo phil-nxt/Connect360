@@ -117,6 +117,19 @@ def complete_onboarding(employee_id: int, body: OnboardingBody):
     return _employees.full_profile(employee_id)
 
 
+@router.post("/{employee_id}/onboarding/skip")
+def skip_onboarding(employee_id: int):
+    """Lets an impatient demo signup bypass the questionnaire and land in the app with its
+    create_signup() placeholder profile (role 'New joiner', department 'Unassigned') — they
+    can still fill in real details later from My Profile & Privacy."""
+    employee = _employees.get_by_id(employee_id)
+    if not employee:
+        raise HTTPException(status_code=404, detail="employee not found")
+    _employees.update_profile(employee_id, onboarding_completed=1)
+    log_activity(employee_id, "skip_onboarding", "", "onboarding skipped, placeholder profile kept")
+    return _employees.full_profile(employee_id)
+
+
 @router.get("/{employee_id}/matches")
 def get_matches(employee_id: int, limit: int = 5):
     return find_employee_matches(employee_id, limit=limit)

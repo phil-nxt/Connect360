@@ -3,6 +3,7 @@ import { api } from '../api'
 import type { Achievement, Employee, Passport, Quiz, QuizQuestion } from '../types'
 import { levelInfo } from '../components/Widgets'
 import { dailyIndex, getStreak, markPlayedToday } from '../dailyBoost'
+import { MemoryMatchGame, WouldYouRatherGame } from '../components/MiniGames'
 
 interface AttemptResult {
   is_correct: boolean
@@ -30,9 +31,10 @@ export function PlayLearn({ employee }: { employee: Employee }) {
 
   useEffect(() => {
     api.get<Quiz[]>('/quizzes').then((qs) => {
-      setQuiz(qs[0] ?? null)
-      if (qs[0])
-        api.get<QuizQuestion[]>(`/quizzes/${qs[0].id}/questions`).then((qqs) => {
+      const todays = qs[dailyIndex(qs.length)] ?? null
+      setQuiz(todays)
+      if (todays)
+        api.get<QuizQuestion[]>(`/quizzes/${todays.id}/questions`).then((qqs) => {
           setQuestions(qqs)
           setIndex(dailyIndex(qqs.length))
         })
@@ -64,6 +66,7 @@ export function PlayLearn({ employee }: { employee: Employee }) {
   const next = () => setIndex((i) => (questions.length ? (i + 1) % questions.length : 0))
 
   const level = passport ? levelInfo(passport.xp) : null
+  const markPlayed = () => setStreak(markPlayedToday(employee.id))
 
   return (
     <div>
@@ -128,6 +131,26 @@ export function PlayLearn({ employee }: { employee: Employee }) {
               </div>
             )
           })}
+        </div>
+      </div>
+
+      <div className="grid grid-2">
+        <div className="card">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <h2 style={{ margin: 0 }}>🃏 Memory Match</h2>
+            <span className="tag blue">90 seconds</span>
+          </div>
+          <p className="muted" style={{ fontSize: 12.5 }}>Flip and match pairs — a quick dopamine break between meetings.</p>
+          <MemoryMatchGame onWin={markPlayed} />
+        </div>
+
+        <div className="card">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <h2 style={{ margin: 0 }}>🤔 Would You Rather</h2>
+            <span className="tag green">No wrong answers</span>
+          </div>
+          <p className="muted" style={{ fontSize: 12.5 }}>A light icebreaker — great to answer out loud with your team.</p>
+          <WouldYouRatherGame onAnswer={markPlayed} />
         </div>
       </div>
 

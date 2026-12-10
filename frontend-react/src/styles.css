@@ -156,6 +156,28 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe 
 .quiz-options button.correct { background: #eafff2; border-color: #85d7ac; }
 .quiz-options button.wrong { background: #fff0f1; border-color: #f1a0ac; }
 .quiz-options button:disabled { cursor: default; }
+
+/* ---------- Play & Learn: extra mini-games ---------- */
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.memory-card {
+  aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; font-size: 22px;
+  background-image: linear-gradient(#f0f3fa,#f0f3fa), linear-gradient(135deg, var(--pink), var(--violet), var(--aqua));
+  background-origin: border-box; background-clip: padding-box, border-box;
+  transition: transform .15s ease; display: flex; align-items: center; justify-content: center;
+}
+.memory-card.up { background-image: linear-gradient(#fff,#fff), linear-gradient(135deg, var(--pink), var(--violet), var(--aqua)); animation: c360-pop .2s ease; }
+.memory-card.matched { opacity: .55; }
+.memory-card:hover:not(:disabled) { transform: scale(1.05); }
+@media (max-width: 500px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.wyr-options { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.wyr-option {
+  flex: 1; padding: 16px 12px; border-radius: 14px; border: 2px solid #e3e6ef; background: #fff;
+  font-weight: 700; font-size: 13.5px; cursor: pointer; transition: transform .15s ease, border-color .15s ease;
+}
+.wyr-option:hover:not(:disabled) { border-color: var(--violet); transform: translateY(-2px); }
+.wyr-option.picked { background: linear-gradient(135deg, var(--pink), var(--violet)); color: #fff; border-color: transparent; }
+.wyr-or { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
 .journey-row { display: flex; gap: 12px; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .journey-row:last-child { border-bottom: none; }
 .journey-dot {
@@ -226,6 +248,31 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe 
 .club-search input { padding: 10px 14px 10px 34px; border-radius: 20px; border: 1.5px solid var(--line); font-size: 13px; }
 .club-search input:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(121,85,232,.12); }
 .club-search .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .55; }
+
+.radarcard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 28px 18px; }
+.radarcard > div:last-child { width: 100%; max-width: 420px; }
+.radar {
+  width: 170px; height: 170px; border-radius: 50%; flex: none; position: relative; overflow: hidden; margin: 0 auto;
+  background: repeating-radial-gradient(circle, var(--navy) 0 13px, var(--navy2) 14px 15px);
+  border: 2px solid var(--violet); box-shadow: 0 0 0 6px rgba(121,85,232,.15);
+}
+.radar i {
+  position: absolute; inset: 0;
+  background: conic-gradient(from 0deg, rgba(69,212,202,0) 0, rgba(69,212,202,.55) 22%, rgba(69,212,202,0) 23%);
+  animation: c360-sweep 3s linear infinite;
+}
+.radar b { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: c360-blip 3s infinite; }
+@keyframes c360-sweep { to { transform: rotate(360deg); } }
+@keyframes c360-blip { 0%, 100% { opacity: .2; transform: scale(.6); } 30% { opacity: 1; transform: scale(1.4); } }
+
+.opp-card { position: relative; }
+.opp-pct { position: absolute; top: 14px; right: 14px; }
+
+.role-model-card { transition: transform .15s ease, box-shadow .15s ease; }
+.role-model-card.selected { border-color: var(--violet); box-shadow: 0 0 0 3px rgba(121,85,232,.18); }
+.role-model-card:hover { transform: translateY(-2px); }
+
+.skill-gap-chip { display: inline-flex; align-items: center; gap: 4px; }
 
 .club-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column;

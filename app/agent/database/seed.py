@@ -2,8 +2,29 @@
 prototype's Ananya Jay end-to-end workflow. Safe to re-run: it resets the database first."""
 
 import json
+import os
+import struct
+import zlib
+from pathlib import Path
 
 from database.db import connection, init_db
+
+# Where backend/routers/profile_media.py stores uploads — mirrored here so seeded posts land
+# in the same place a real upload would, and the Home feed can render them immediately.
+MEDIA_DIR = Path(
+    os.environ.get("CONNECT360_MEDIA_DIR", Path(__file__).resolve().parents[3] / "backend" / "media_uploads")
+)
+
+
+def _solid_png(width: int, height: int, rgb: tuple[int, int, int]) -> bytes:
+    """A minimal solid-color PNG, built by hand so seeding demo posts needs no image library."""
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    raw = (bytes([0, *rgb]) * width) * height  # filter byte 0 (none) + RGB per pixel, per row
+    header = chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    body = chunk(b"IDAT", zlib.compress(raw, 6))
+    return b"\x89PNG\r\n\x1a\n" + header + body + chunk(b"IEND", b"")
 
 EMPLOYEES = [
     # name, email, role_title, department, location, work_mode, user_role, bio, initials
@@ -224,7 +245,65 @@ QUIZZES = [
                 "An open question creates a two-way conversation. Listen for a shared challenge or interest.",
             ),
         ],
-    )
+    ),
+    (
+        "Responsible AI basics",
+        "AI & Innovation",
+        [
+            (
+                "Before using an AI output in client work, what should you always do?",
+                ["Ship it as-is to save time", "Review it for accuracy, bias and tone, then adapt it", "Only check it if the client complains"],
+                1,
+                "AI drafts need a human review pass for accuracy, bias and brand tone before they go anywhere near a client.",
+            ),
+            (
+                "What's the best way to get useful output from a GenAI tool?",
+                ["A single vague one-line prompt", "Give context, a clear goal and an example of what 'good' looks like", "Ask it to guess what you want"],
+                1,
+                "Context plus a concrete example of the desired output is what separates a useful draft from a generic one.",
+            ),
+            (
+                "A colleague shares a slick AI-generated chart with numbers you can't verify. What's the right move?",
+                ["Trust it, AI rarely gets numbers wrong", "Ask for the underlying data source before using it further", "Ignore it entirely"],
+                1,
+                "Always trace a number back to its source — AI can present a confident, wrong figure just as fluently as a correct one.",
+            ),
+        ],
+    ),
+]
+
+MEDIA_POSTS = [
+    # name, caption, (r,g,b), days_ago
+    ("Ananya Jay", "Wrapped up a cross-market planning sync today — love how fast things move when remote and office folks get equal airtime. 🚀", (255, 79, 135), 0),
+    ("Ananya Jay", "Small win: finally got our knowledge base template adopted by two more teams this week. 💡", (121, 85, 232), 4),
+    ("Daniel Kim", "Shipped a GenAI prototype with the London team overnight — async collaboration for the win. 🤖✨", (69, 212, 202), 1),
+    ("Daniel Kim", "Mentoring session #12 done. Watching a mentee go from 'scared of prompts' to shipping their own agent is the best part of this job. 🧭", (121, 85, 232), 6),
+    ("Priya Menon", "New design system components are live! Swipe through the before/after on our product. 🎨", (255, 79, 135), 2),
+    ("Priya Menon", "Facilitated a design-thinking workshop today — 14 people, zero awkward silences. Growth. 📈", (244, 199, 79), 7),
+    ("James Lee", "Dashboard refresh is out — now with 40% fewer clicks to find what you need. Data storytelling in action. 📊", (69, 212, 202), 3),
+    ("Meera Raman", "Platform migration milestone hit ahead of schedule. Huge shout out to the whole cloud crew. ☁️🙌", (121, 85, 232), 1),
+    ("Meera Raman", "Mentoring circle this week covered microservices vs. monoliths — spicy debate, great questions. 🔥", (69, 212, 202), 8),
+    ("Sofia Alvarez", "Prototyped an AI-assisted storyboard tool this week — creative + technical teams building together. 🎬", (255, 79, 135), 0),
+    ("Sofia Alvarez", "Responsible AI office hours were packed today. So many good questions about bias in generated imagery. 🖼️", (244, 199, 79), 5),
+    ("Arjun Rao", "Retro went long because the team had too many good ideas, not too many problems. That's the dream. 🏁", (69, 212, 202), 2),
+    ("Arjun Rao", "Ran a knowledge-sharing circle on facilitation techniques — stealing all of this for my own meetings. 🧠", (121, 85, 232), 9),
+    ("Saif Ahmed", "Platform engineering group hit a major reliability milestone this quarter. Proud of this team. 🛠️", (255, 79, 135), 3),
+    ("Lina Petrova", "Turned a messy campaign dataset into a story the whole room understood in five minutes. That's the job. 📉➡️📈", (244, 199, 79), 1),
+    ("Tariq Hassan", "First PR merged into the main cloud service today — small step, huge confidence boost. 🎉", (69, 212, 202), 0),
+    ("Tariq Hassan", "Learned more about React suspense in one pairing session than a week of docs. Mentors are magic. ⚡", (121, 85, 232), 6),
+    ("Noor Fatima", "Shadowed a roadmap prioritization session today — so much more nuance than I expected. 🗺️", (255, 79, 135), 4),
+    ("Noor Fatima", "Wrote my first user story independently this week. Tiny milestone, big smile. ✍️", (244, 199, 79), 10),
+    ("Carlos Ibarra", "Published a responsible-AI checklist for model evaluations — already seeing other teams adopt it. ✅", (69, 212, 202), 2),
+    ("Yuki Tanaka", "Explored generative video tools for a client concept today — equal parts thrilling and terrifying. 🎥", (255, 79, 135), 1),
+    ("Yuki Tanaka", "My first solo creative tech demo went better than expected! Nerves were real though. 😅", (121, 85, 232), 7),
+    ("Oluwaseun Bello", "Promoted two engineers to senior this cycle — watching people grow is the actual job. 🌱", (244, 199, 79), 3),
+    ("Shivangi Bakshi", "Stakeholder workshop today surfaced three blockers we didn't even know existed. Worth every minute. 🔍", (69, 212, 202), 5),
+    ("Ronit Kumar", "Deployed my first full-stack feature end to end today. Coffee count: too high. Pride level: higher. ☕", (255, 79, 135), 0),
+    ("Ronit Kumar", "Pairing with a senior engineer on debugging a race condition — learned more swearing-free patience than code. 😂", (244, 199, 79), 8),
+    ("Dana Osei", "This week's community spotlight: the Photography Collective hit 40 members! Keep the shots coming. 📸", (121, 85, 232), 2),
+    ("Geetha Nair", "Great batch of career conversations this week — so many people ready to stretch into new roles. 🚀", (69, 212, 202), 4),
+    ("Meera Pillai", "Rolled out the updated onboarding buddy guide today — first-week feedback already looking brighter. 🌟", (255, 79, 135), 6),
+    ("Robert Fox", "Sat in on three mentoring matches this week — the energy in those first conversations never gets old. 🤝", (244, 199, 79), 9),
 ]
 
 KNOWLEDGE_SOURCES = [
@@ -373,6 +452,18 @@ def seed(reset: bool = True) -> None:
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (source_ids[source_idx], title, category, content, keywords, effective_date),
+            )
+
+        MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+        for i, (name, caption, color, days_ago) in enumerate(MEDIA_POSTS):
+            filename = f"seed-post-{i}.png"
+            (MEDIA_DIR / filename).write_bytes(_solid_png(640, 360, color))
+            conn.execute(
+                """
+                INSERT INTO employee_media (employee_id, media_type, filename, original_name, content_type, caption, created_at)
+                VALUES (?, 'photo', ?, ?, 'image/png', ?, datetime('now', ?))
+                """,
+                (employee_ids[name], filename, filename, caption, f"-{days_ago} days"),
             )
 
         # A couple of starting-state transactions/connections so the demo isn't a cold start.
