@@ -42,7 +42,7 @@ function Shell() {
       case 'requests':
         return <Requests employee={employee} />
       case 'opportunities':
-        return <Opportunities employee={employee} />
+        return <Opportunities employee={employee} onNavigate={setPage} />
       case 'missions':
         return <Missions employee={employee} />
       case 'passport':
