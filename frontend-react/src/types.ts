@@ -207,3 +207,22 @@ export interface Insights {
   department_breakdown: { department: string; employee_count: number }[]
   location_breakdown: { location: string; employee_count: number }[]
 }
+
+export interface PersonalInsights {
+  department: string
+  mine: {
+    connections: number
+    cross_team_connections: number
+    mentoring_sessions: number
+    communities: number
+    validated_contributions: number
+    quiz_attempts: number
+    quiz_correct: number
+    checkins: number
+    xp: number
+  }
+  department_average: {
+    avg_connections: number
+    avg_xp: number
+  }
+}

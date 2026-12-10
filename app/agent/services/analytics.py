@@ -1,6 +1,23 @@
 from repositories.analytics_repository import AnalyticsRepository
+from repositories.employee_repository import EmployeeRepository
 
 _analytics = AnalyticsRepository()
+_employees = EmployeeRepository()
+
+
+def personal_engagement_summary(employee_id: int) -> dict | None:
+    """This employee's own activity, with an anonymous department-average for context —
+    never a comparison to a named colleague, never a ranking."""
+    employee = _employees.get_by_id(employee_id)
+    if not employee:
+        return None
+    mine = _analytics.personal_summary(employee_id)
+    dept_avg = _analytics.department_average(employee["department"])
+    return {
+        "department": employee["department"],
+        "mine": mine,
+        "department_average": dept_avg,
+    }
 
 
 def engagement_summary() -> dict:

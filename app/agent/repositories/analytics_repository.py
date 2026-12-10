@@ -81,6 +81,74 @@ class AnalyticsRepository(BaseRepository):
             "Missions": missions["n"] if missions else 0,
         }
 
+    def personal_summary(self, employee_id: int) -> dict:
+        """This employee's own activity counts — never compared to a named peer, only to an
+        anonymous department-wide average (see department_average)."""
+        def count(sql: str, params: tuple) -> int:
+            row = self.fetch_one(sql, params)
+            return row["n"] if row else 0
+
+        return {
+            "connections": count(
+                "SELECT COUNT(*) AS n FROM connections WHERE employee_a_id = ? OR employee_b_id = ?",
+                (employee_id, employee_id),
+            ),
+            "cross_team_connections": count(
+                """
+                SELECT COUNT(*) AS n FROM connections c
+                JOIN employees a ON a.id = c.employee_a_id
+                JOIN employees b ON b.id = c.employee_b_id
+                WHERE (c.employee_a_id = ? OR c.employee_b_id = ?) AND a.department != b.department
+                """,
+                (employee_id, employee_id),
+            ),
+            "mentoring_sessions": count(
+                "SELECT COUNT(*) AS n FROM mentoring_sessions WHERE mentor_id = ? OR mentee_id = ?",
+                (employee_id, employee_id),
+            ),
+            "communities": count(
+                "SELECT COUNT(DISTINCT community_id) AS n FROM community_members WHERE employee_id = ?",
+                (employee_id,),
+            ),
+            "validated_contributions": count(
+                "SELECT COUNT(*) AS n FROM mission_contributions WHERE employee_id = ? AND status = 'validated'",
+                (employee_id,),
+            ),
+            "quiz_attempts": count("SELECT COUNT(*) AS n FROM quiz_attempts WHERE employee_id = ?", (employee_id,)),
+            "quiz_correct": count(
+                "SELECT COUNT(*) AS n FROM quiz_attempts WHERE employee_id = ? AND is_correct = 1", (employee_id,)
+            ),
+            "checkins": count("SELECT COUNT(*) AS n FROM weekly_checkins WHERE employee_id = ?", (employee_id,)),
+            "xp": count(
+                "SELECT COALESCE(SUM(points), 0) AS n FROM points_transactions WHERE employee_id = ?", (employee_id,)
+            ),
+        }
+
+    def department_average(self, department: str) -> dict:
+        """Anonymous, department-wide averages — context for an employee's own numbers without
+        ever naming or ranking a specific colleague."""
+        headcount = self.fetch_one("SELECT COUNT(*) AS n FROM employees WHERE department = ?", (department,))
+        n = headcount["n"] if headcount and headcount["n"] else 1
+        connections = self.fetch_one(
+            """
+            SELECT COUNT(*) AS n FROM connections c
+            JOIN employees e ON e.id = c.employee_a_id OR e.id = c.employee_b_id
+            WHERE e.department = ?
+            """,
+            (department,),
+        )
+        xp = self.fetch_one(
+            """
+            SELECT COALESCE(SUM(pt.points), 0) AS n FROM points_transactions pt
+            JOIN employees e ON e.id = pt.employee_id WHERE e.department = ?
+            """,
+            (department,),
+        )
+        return {
+            "avg_connections": round((connections["n"] if connections else 0) / n, 1),
+            "avg_xp": round((xp["n"] if xp else 0) / n, 1),
+        }
+
     def department_breakdown(self) -> list[dict]:
         return self.fetch_all(
             """

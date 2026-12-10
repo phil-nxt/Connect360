@@ -1,7 +1,58 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import type { Employee, Insights as InsightsType } from '../types'
+import type { Employee, Insights as InsightsType, PersonalInsights } from '../types'
 import { StatCard } from '../components/Widgets'
+
+function PersonalInsightsPanel({ employee }: { employee: Employee }) {
+  const [mine, setMine] = useState<PersonalInsights | null>(null)
+
+  useEffect(() => {
+    api.get<PersonalInsights>(`/insights/me?employee_id=${employee.id}`).then(setMine).catch(() => {})
+  }, [employee.id])
+
+  if (!mine) return <p className="muted">Loading your engagement…</p>
+
+  const connDelta = mine.mine.connections - mine.department_average.avg_connections
+  const xpDelta = mine.mine.xp - mine.department_average.avg_xp
+
+  return (
+    <div className="card personal-insights-card">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <h2 style={{ margin: 0 }}>✨ My Engagement</h2>
+        <span className="tag blue">{mine.department} · just for you</span>
+      </div>
+      <p className="muted" style={{ fontSize: 12.5 }}>
+        Your own activity, compared only to your department's anonymous average — never to a named colleague.
+      </p>
+
+      <div className="grid grid-3" style={{ marginTop: 12 }}>
+        <StatCard num={mine.mine.connections} label="My connections" icon="🤝" />
+        <StatCard num={mine.mine.cross_team_connections} label="Cross-team connections" icon="🌐" />
+        <StatCard num={mine.mine.xp} label="My XP" icon="✧" />
+        <StatCard num={mine.mine.mentoring_sessions} label="Mentoring sessions" icon="🧭" />
+        <StatCard num={mine.mine.communities} label="Communities joined" icon="🌈" />
+        <StatCard num={mine.mine.validated_contributions} label="Validated contributions" icon="💡" />
+        <StatCard num={mine.mine.quiz_correct} label="Brain sparks answered right" icon="🧠" />
+        <StatCard num={mine.mine.checkins} label="Weekly check-ins" icon="📅" />
+      </div>
+
+      <div className="personal-insights-compare">
+        <div>
+          <span className="muted" style={{ fontSize: 12 }}>Connections vs. department average ({mine.department_average.avg_connections})</span>
+          <div className={`personal-insights-delta ${connDelta >= 0 ? 'up' : 'down'}`}>
+            {connDelta >= 0 ? '▲' : '▼'} {Math.abs(connDelta).toFixed(1)}
+          </div>
+        </div>
+        <div>
+          <span className="muted" style={{ fontSize: 12 }}>XP vs. department average ({mine.department_average.avg_xp})</span>
+          <div className={`personal-insights-delta ${xpDelta >= 0 ? 'up' : 'down'}`}>
+            {xpDelta >= 0 ? '▲' : '▼'} {Math.abs(xpDelta).toFixed(1)}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function Insights({ employee }: { employee: Employee }) {
   const [data, setData] = useState<InsightsType | null>(null)
@@ -13,9 +64,13 @@ export function Insights({ employee }: { employee: Employee }) {
 
   if (!allowed) {
     return (
-      <div className="card">
-        <h2>Not available</h2>
-        <p className="muted">Engagement Insights is visible only to managers and admins, and shows aggregate data only — never an individual ranking.</p>
+      <div>
+        <h1>Engagement Insights</h1>
+        <PersonalInsightsPanel employee={employee} />
+        <div className="card">
+          <h2>Company-wide aggregates</h2>
+          <p className="muted">Visible only to managers and admins, and always aggregate data — never an individual ranking.</p>
+        </div>
       </div>
     )
   }
@@ -26,6 +81,8 @@ export function Insights({ employee }: { employee: Employee }) {
     <div>
       <h1>Engagement Insights</h1>
       <p className="muted">Aggregate only. Never used to rank individuals or favor office presence over remote participation.</p>
+
+      <PersonalInsightsPanel employee={employee} />
 
       <div className="grid grid-3">
         <StatCard num={data.active_employees} label="Active employees" />

@@ -124,6 +124,15 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe 
 }
 .card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(24,39,75,.12); }
 
+.personal-insights-card {
+  background: linear-gradient(165deg, #fff, #fdf6ff 60%, #f3f0ff);
+  border: 1px solid var(--line);
+}
+.personal-insights-compare { display: flex; gap: 24px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.personal-insights-delta { font-size: 20px; font-weight: 800; margin-top: 2px; }
+.personal-insights-delta.up { color: #147a56; }
+.personal-insights-delta.down { color: #a33566; }
+
 .grid { display: grid; gap: 14px; }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
