@@ -1,27 +1,98 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rye&family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap');
 
 :root {
-  --navy: #101d35;
-  --navy2: #1b2d49;
-  --pink: #ff4f87;
-  --violet: #7955e8;
-  --aqua: #45d4ca;
-  --lime: #b9e84a;
-  --gold: #f4c74f;
-  --muted: #6d7890;
-  --line: #e7eaf0;
-  --bg: #f5f7fb;
-  --ink: #172238;
+  --navy: #2a1418;
+  --navy2: #4a1f27;
+  --pink: #ffb7c9;
+  --violet: #c23b56;
+  --aqua: #e3b873;
+  --lime: #f0c9d4;
+  --gold: #c9a24b;
+  --muted: #8a6b72;
+  --line: #f0d4da;
+  --bg: #fdf3ee;
+  --ink: #2c1a1f;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe UI', system-ui, sans-serif; }
+body {
+  margin: 0; color: var(--ink); font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  position: relative;
+}
 
 @keyframes c360-fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes c360-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244,199,79,.55); } 50% { box-shadow: 0 0 0 12px rgba(244,199,79,0); } }
+@keyframes c360-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,75,.55); } 50% { box-shadow: 0 0 0 12px rgba(201,162,75,0); } }
 @keyframes c360-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes c360-gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 @keyframes c360-pop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ================= Sakura x Red Dead theme ================= */
+
+.scenery-backdrop {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
+}
+.scenery-backdrop svg { position: absolute; bottom: 0; left: 50%; width: max(140%, 1400px); transform: translateX(-50%); }
+.scenery-backdrop::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 120%, rgba(253,243,238,0) 0%, rgba(253,243,238,.55) 55%, rgba(253,243,238,.92) 80%),
+    radial-gradient(circle at 50% 0%, rgba(44,26,31,.18), transparent 60%);
+}
+.grain-vignette {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(20,8,10,.22) 100%);
+  mix-blend-mode: multiply;
+}
+
+.petal-field { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; }
+.petal {
+  position: absolute; top: -40px; font-size: 20px; opacity: .85; will-change: transform;
+  animation-name: petal-fall, petal-sway; animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite; filter: drop-shadow(0 2px 2px rgba(44,26,31,.15));
+}
+@keyframes petal-fall {
+  0% { transform: translateY(-5vh) rotate(0deg); }
+  100% { transform: translateY(105vh) rotate(360deg); }
+}
+@keyframes petal-sway {
+  0%, 100% { margin-left: 0px; }
+  50% { margin-left: 46px; }
+}
+
+.chapter-card {
+  position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; background: rgba(20,8,10,0); animation: chapter-wipe 1.1s ease forwards;
+}
+.chapter-card-inner { text-align: center; opacity: 0; animation: chapter-text 1.1s ease forwards; }
+.chapter-card-eyebrow {
+  display: block; color: #e3b873; font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 6px; font-family: 'Nunito', sans-serif;
+}
+.chapter-card-title {
+  font-family: 'Rye', serif; font-size: 44px; color: #f6e9d8; letter-spacing: 2px;
+  text-shadow: 0 2px 0 #000, 0 0 30px rgba(201,162,75,.5);
+}
+.chapter-card-rule { width: 160px; height: 2px; margin: 14px auto 0; background: linear-gradient(90deg, transparent, #c9a24b, transparent); }
+@keyframes chapter-wipe {
+  0% { background: rgba(20,8,10,.92); }
+  18% { background: rgba(20,8,10,.92); }
+  40% { background: rgba(20,8,10,0); }
+  100% { background: rgba(20,8,10,0); }
+}
+@keyframes chapter-text {
+  0% { opacity: 0; transform: translateY(14px) scale(.96); }
+  14% { opacity: 1; transform: translateY(0) scale(1); }
+  38% { opacity: 1; transform: translateY(0) scale(1); }
+  55% { opacity: 0; transform: translateY(-10px) scale(1.02); }
+  100% { opacity: 0; }
+}
+
+.page-stage { animation: page-ride-in .55s cubic-bezier(.2,.8,.25,1) both; }
+@keyframes page-ride-in {
+  0% { opacity: 0; transform: translateX(-26px) scale(.985); filter: blur(2px) sepia(.35); }
+  60% { filter: blur(0) sepia(0); }
+  100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0) sepia(0); }
+}
 
 .app-shell { display: flex; min-height: 100vh; }
 
@@ -369,6 +440,7 @@ h2 { font-size: 16px; margin: 0 0 10px; }
 .login-screen {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(165deg, var(--navy), var(--navy2)); padding: 32px 16px;
+  position: relative; overflow: hidden;
 }
 .login-card {
   background: #fff; border-radius: 20px; padding: 32px; width: 100%; max-width: 760px;
