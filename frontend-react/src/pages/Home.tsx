@@ -90,6 +90,7 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
       {activeMedia && (
         <div className="modal-overlay" onClick={() => setActiveMedia(null)}>
           <div className="modal home-media-modal" onClick={(e) => e.stopPropagation()}>
+            {activeMedia.employee_name && <div className="muted" style={{ marginBottom: 8 }}>Posted by {activeMedia.employee_name}</div>}
             {activeMedia.media_type === 'photo' ? (
               <img src={mediaUrl(activeMedia.url)} alt={activeMedia.original_name ?? 'Photo'} />
             ) : (
