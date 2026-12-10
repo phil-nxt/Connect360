@@ -27,6 +27,13 @@ class ProfileMediaRepository(BaseRepository):
             (employee_id,),
         )
 
+    def get_media(self, media_id: int) -> dict | None:
+        return self.fetch_one("SELECT * FROM employee_media WHERE id = ?", (media_id,))
+
+    def delete_media(self, media_id: int) -> None:
+        self.execute("DELETE FROM employee_media_likes WHERE media_id = ?", (media_id,))
+        self.execute("DELETE FROM employee_media WHERE id = ?", (media_id,))
+
     def list_all_media(self, limit: int = 60, viewer_employee_id: int | None = None) -> list[dict]:
         """Company-wide feed — every employee's posts, newest first by default. When
         viewer_employee_id is given, re-rank toward posts from the same department/role band

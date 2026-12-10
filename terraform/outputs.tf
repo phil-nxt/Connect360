@@ -9,3 +9,7 @@ output "memory_arn" {
 output "data_bucket_name" {
   value = aws_s3_bucket.data.id
 }
+
+output "profile_media_bucket_name" {
+  value = aws_s3_bucket.profile_media.id
+}
