@@ -14,38 +14,73 @@ interface Contribution {
 }
 
 export function Missions({ employee }: { employee: Employee }) {
-  const [missions, setMissions] = useState<Mission[]>([])
+  const [missions, setMissions] = useState<Mission[] | null>(null)
   const [pending, setPending] = useState<Contribution[]>([])
   const [form, setForm] = useState<Record<number, { title: string; description: string }>>({})
+  const [error, setError] = useState<string | null>(null)
+  const [busyMissionId, setBusyMissionId] = useState<number | null>(null)
   const isValidator = employee.user_role === 'manager' || employee.user_role === 'admin'
 
-  const load = () => {
-    api.get<Mission[]>('/missions?status=open').then(setMissions)
-    if (isValidator) api.get<Contribution[]>('/missions/pending-contributions').then(setPending)
+  const load = async () => {
+    try {
+      const list = await api.get<Mission[]>('/missions?status=open')
+      setMissions(list)
+      setError(null)
+    } catch (e) {
+      setError((e as Error).message)
+      return
+    }
+    if (isValidator) {
+      try {
+        setPending(await api.get<Contribution[]>('/missions/pending-contributions'))
+      } catch {
+        setPending([])
+      }
+    }
   }
 
-  useEffect(load, [employee.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    load()
+  }, [employee.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const join = async (missionId: number) => {
-    await api.post(`/missions/${missionId}/join`, { employee_id: employee.id })
-    load()
+    setBusyMissionId(missionId)
+    try {
+      await api.post(`/missions/${missionId}/join`, { employee_id: employee.id })
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusyMissionId(null)
+    }
   }
 
   const submit = async (missionId: number) => {
     const f = form[missionId]
     if (!f?.title) return
-    await api.post(`/missions/${missionId}/contributions`, {
-      employee_id: employee.id,
-      title: f.title,
-      description: f.description ?? '',
-    })
-    setForm((prev) => ({ ...prev, [missionId]: { title: '', description: '' } }))
-    load()
+    setBusyMissionId(missionId)
+    try {
+      await api.post(`/missions/${missionId}/contributions`, {
+        employee_id: employee.id,
+        title: f.title,
+        description: f.description ?? '',
+      })
+      setForm((prev) => ({ ...prev, [missionId]: { title: '', description: '' } }))
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusyMissionId(null)
+    }
   }
 
   const validate = async (contributionId: number) => {
-    await api.post(`/contributions/${contributionId}/validate`, { validated_by_employee_id: employee.id })
-    load()
+    try {
+      await api.post(`/contributions/${contributionId}/validate`, { validated_by_employee_id: employee.id })
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    }
   }
 
   return (
@@ -53,7 +88,24 @@ export function Missions({ employee }: { employee: Employee }) {
       <h1>Shared Missions</h1>
       <p className="muted">Fixed, mission-defined XP — awarded only once a peer or manager validates your contribution.</p>
 
-      {missions.map((m) => (
+      {error && (
+        <div className="card">
+          <p>Something went wrong: {error}</p>
+          <button className="btn btn-secondary" onClick={load} style={{ marginTop: 10 }}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {missions === null && !error && <p className="muted">Loading missions…</p>}
+
+      {missions !== null && missions.length === 0 && (
+        <div className="card">
+          <p className="muted">No open missions right now. Check back later.</p>
+        </div>
+      )}
+
+      {missions?.map((m) => (
         <div key={m.id} className="card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div>
@@ -67,7 +119,9 @@ export function Missions({ employee }: { employee: Employee }) {
             <span className="tag">{m.difficulty}</span>
             <span className="tag">{m.duration_days} days</span>
           </div>
-          <button className="btn btn-secondary" onClick={() => join(m.id)}>Join mission</button>
+          <button className="btn btn-secondary" disabled={busyMissionId === m.id} onClick={() => join(m.id)}>
+            Join mission
+          </button>
 
           <div className="field" style={{ marginTop: 14 }}>
             <label>Submit a contribution</label>
@@ -84,7 +138,9 @@ export function Missions({ employee }: { employee: Employee }) {
               onChange={(e) => setForm((prev) => ({ ...prev, [m.id]: { ...prev[m.id], description: e.target.value, title: prev[m.id]?.title ?? '' } }))}
             />
           </div>
-          <button className="btn btn-primary" onClick={() => submit(m.id)}>Submit for validation</button>
+          <button className="btn btn-primary" disabled={busyMissionId === m.id || !form[m.id]?.title} onClick={() => submit(m.id)}>
+            Submit for validation
+          </button>
         </div>
       ))}
 

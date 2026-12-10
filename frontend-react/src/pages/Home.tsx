@@ -10,8 +10,8 @@ export function Home({ employee }: { employee: Employee }) {
   const [opportunities, setOpportunities] = useState<Opportunity[]>([])
 
   useEffect(() => {
-    api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count))
-    api.get<Passport>(`/employees/${employee.id}/passport`).then(setPassport)
+    api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
+    api.get<Passport>(`/employees/${employee.id}/passport`).then(setPassport).catch(() => {})
     api
       .get<{ mentors: Opportunity[]; communities: Opportunity[]; missions: Opportunity[] }>(
         `/employees/${employee.id}/opportunities`,
@@ -23,6 +23,7 @@ export function Home({ employee }: { employee: Employee }) {
           ...(r.missions ?? []).slice(0, 1),
         ]),
       )
+      .catch(() => {})
   }, [employee.id])
 
   const top = opportunities[0]

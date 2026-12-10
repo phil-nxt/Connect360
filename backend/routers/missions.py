@@ -32,7 +32,7 @@ class ValidateBody(BaseModel):
 
 @router.get("/missions")
 def get_missions(status: str = "open"):
-    return list_missions(status=status)
+    return list_missions(status=status)["missions"]
 
 
 @router.post("/missions/{mission_id}/join")

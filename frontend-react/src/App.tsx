@@ -4,7 +4,8 @@ import { EmployeeProvider, useEmployee } from './context/EmployeeContext'
 import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { CheckinDialog } from './components/CheckinDialog'
-import type { PageKey } from './nav'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
 import { Opportunities } from './pages/Opportunities'
@@ -63,7 +64,9 @@ function Shell() {
       <Sidebar page={page} onNavigate={setPage} />
       <main className="main">
         <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
-        {renderPage()}
+        <ErrorBoundary key={page} label={NAV_PAGES.find((p) => p.key === page)?.title}>
+          {renderPage()}
+        </ErrorBoundary>
       </main>
       {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
     </div>
