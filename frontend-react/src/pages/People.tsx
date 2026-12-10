@@ -40,7 +40,7 @@ export function People({ employee }: { employee: Employee }) {
   useEffect(() => {
     setIndex(0)
     setSentIds(new Set())
-    api.get<{ matches: Match[] }>(`/employees/${employee.id}/matches?limit=8`).then((r) => setMatches(r.matches))
+    api.get<{ matches: Match[] }>(`/employees/${employee.id}/matches?limit=15`).then((r) => setMatches(r.matches))
   }, [employee.id])
 
   const current = matches[index]

@@ -60,6 +60,18 @@ EMPLOYEES = [
      "Mentors on business analysis and stakeholder communication.", "SB"),
     ("Ronit Kumar", "ronit.kumar@dentsu.com", "Associate Software Engineer", "Technology", "Gurugram", "Office", "employee",
      "Early-career engineer growing into full-stack development.", "RK"),
+    ("Hannah Schmidt", "hannah.schmidt@dentsu.com", "Senior UX Researcher", "Product", "Berlin", "Hybrid", "employee",
+     "Runs discovery research and mentors on user interviewing.", "HS"),
+    ("Kwame Asante", "kwame.asante@merkle.com", "DevOps Engineer", "Technology", "Accra", "Remote", "employee",
+     "Automates delivery pipelines and loves sharing cloud shortcuts.", "KA"),
+    ("Isabella Rossi", "isabella.rossi@dentsu.com", "Brand Strategy Lead", "Marketing", "Milan", "Office", "employee",
+     "Shapes brand narratives and mentors on storytelling craft.", "IR"),
+    ("Wei Zhang", "wei.zhang@merkle.com", "Senior Data Engineer", "Technology", "Shanghai", "Hybrid", "employee",
+     "Builds data pipelines and mentors on practical data engineering.", "WZ"),
+    ("Fatima Al-Sayed", "fatima.alsayed@dentsu.com", "Associate Creative Director", "Creative", "Dubai", "Office", "manager",
+     "Leads creative concepting and coaches junior creatives.", "FA"),
+    ("Liam O'Connor", "liam.oconnor@merkle.com", "Junior Data Analyst", "Technology", "Dublin", "Remote", "employee",
+     "Early-career analyst building confidence in analytics storytelling.", "LO"),
     # HRBP / Admin — the only 5 accounts that can see the full employee directory and every
     # mentor/mentee match in Connect360, rather than just their own basic profile.
     ("Dana Osei", "dana.osei@dentsu.com", "People Operations Admin", "People", "Singapore", "Remote", "admin",
@@ -95,6 +107,12 @@ SKILLS_OFFER = {
     "Oluwaseun Bello": ["Technical Leadership", "Career Coaching", "Delivery"],
     "Shivangi Bakshi": ["Business Analysis", "Stakeholder Management", "Requirements Gathering"],
     "Ronit Kumar": ["JavaScript", "React"],
+    "Hannah Schmidt": ["User Research", "Discovery Facilitation", "Design Thinking"],
+    "Kwame Asante": ["DevOps", "CI/CD", "Cloud Automation"],
+    "Isabella Rossi": ["Brand Strategy", "Storytelling", "Stakeholder Management"],
+    "Wei Zhang": ["Data Engineering", "Python", "Cloud"],
+    "Fatima Al-Sayed": ["Creative Direction", "Concepting", "Career Coaching"],
+    "Liam O'Connor": ["SQL", "Data Visualization"],
 }
 
 SKILLS_DEVELOP = {
@@ -105,6 +123,7 @@ SKILLS_DEVELOP = {
     "Noor Fatima": ["Product Strategy", "AI Product Design"],
     "Yuki Tanaka": ["Creative Technology", "Responsible AI"],
     "Ronit Kumar": ["Cloud", "System Design"],
+    "Liam O'Connor": ["Data Storytelling", "Product Analytics"],
 }
 
 INTERESTS = {
@@ -129,6 +148,12 @@ INTERESTS = {
     "Oluwaseun Bello": ["Leadership Development", "Knowledge Sharing", "Communities"],
     "Shivangi Bakshi": ["Mentoring", "Knowledge Sharing", "Cross-functional Learning"],
     "Ronit Kumar": ["Career Growth", "Cloud", "Mentoring"],
+    "Hannah Schmidt": ["User Research", "Mentoring", "Cross-functional Learning"],
+    "Kwame Asante": ["Cloud", "Knowledge Sharing", "Automation"],
+    "Isabella Rossi": ["Brand Strategy", "Mentoring", "Cross-functional Innovation"],
+    "Wei Zhang": ["Data Engineering", "Cloud", "Knowledge Sharing"],
+    "Fatima Al-Sayed": ["Creative Technology", "Mentoring", "Career Growth"],
+    "Liam O'Connor": ["Career Growth", "Analytics", "Mentoring"],
 }
 
 LEARNING_GOALS = {
@@ -138,6 +163,7 @@ LEARNING_GOALS = {
     "Noor Fatima": ["Develop product strategy craft"],
     "Yuki Tanaka": ["Grow into a creative technologist role"],
     "Ronit Kumar": ["Grow into a cloud and system design role"],
+    "Liam O'Connor": ["Grow into a data storytelling role"],
 }
 
 MENTORING_PREFS = {
@@ -163,6 +189,12 @@ MENTORING_PREFS = {
     "Oluwaseun Bello": (1, 0, "either"),
     "Shivangi Bakshi": (1, 0, "either"),
     "Ronit Kumar": (0, 1, "virtual"),
+    "Hannah Schmidt": (1, 0, "either"),
+    "Kwame Asante": (1, 0, "virtual"),
+    "Isabella Rossi": (1, 0, "either"),
+    "Wei Zhang": (1, 0, "virtual"),
+    "Fatima Al-Sayed": (1, 0, "in_person"),
+    "Liam O'Connor": (0, 1, "virtual"),
 }
 
 COMMUNITIES = [
