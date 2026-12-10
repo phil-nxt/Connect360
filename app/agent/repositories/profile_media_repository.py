@@ -16,6 +16,16 @@ class ProfileMediaRepository(BaseRepository):
             (employee_id,),
         )
 
+    def list_all_media(self, limit: int = 60) -> list[dict]:
+        """Company-wide feed — every employee's uploads, newest first, for Home's shared media strip."""
+        return self.fetch_all(
+            "SELECT em.id, em.employee_id, em.media_type, em.filename, em.original_name, em.created_at, "
+            "e.name AS employee_name, e.avatar_initials "
+            "FROM employee_media em JOIN employees e ON e.id = em.employee_id "
+            "ORDER BY em.created_at DESC LIMIT ?",
+            (limit,),
+        )
+
     def add_experience(self, employee_id: int, title: str, company: str, start_date: str, end_date: str | None, description: str) -> int:
         return self.execute(
             "INSERT INTO employee_experience (employee_id, title, company, start_date, end_date, description) "

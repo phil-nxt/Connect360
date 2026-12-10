@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from repositories.profile_media_repository import ProfileMediaRepository
 
 router = APIRouter(prefix="/api/employees", tags=["profile-media"])
+feed_router = APIRouter(prefix="/api", tags=["profile-media"])
 _media = ProfileMediaRepository()
 
 MEDIA_DIR = Path(os.environ.get("CONNECT360_MEDIA_DIR", Path(__file__).resolve().parent.parent / "media_uploads"))
@@ -50,6 +51,14 @@ def upload_video(employee_id: int, file: UploadFile = File(...)) -> dict:
 @router.get("/{employee_id}/media")
 def list_media(employee_id: int) -> dict:
     rows = _media.list_media(employee_id)
+    return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
+
+
+@feed_router.get("/media-feed")
+def media_feed(limit: int = 60) -> dict:
+    """Company-wide feed — every employee's photos/videos, newest first. Used by Home's
+    media strip so an upload is visible to everyone, not just the person who posted it."""
+    rows = _media.list_all_media(limit)
     return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
 
 

@@ -37,6 +37,7 @@ def startup() -> None:
 
 for router in (auth, employees, connections, communities, missions, play, knowledge, insights, narrate, profile_media):
     app.include_router(router.router)
+app.include_router(profile_media.feed_router)
 
 app.mount("/api/media", StaticFiles(directory=profile_media.MEDIA_DIR), name="media")
 

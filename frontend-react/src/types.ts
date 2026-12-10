@@ -139,6 +139,9 @@ export interface Experience {
 
 export interface MediaItem {
   id: number
+  employee_id?: number
+  employee_name?: string
+  avatar_initials?: string
   media_type: 'photo' | 'video'
   filename: string
   original_name: string | null

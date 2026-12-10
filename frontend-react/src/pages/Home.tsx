@@ -19,7 +19,7 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
   useEffect(() => {
     api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
     api.get<Passport>(`/employees/${employee.id}/passport`).then(setPassport).catch(() => {})
-    api.get<{ media: MediaItem[] }>(`/employees/${employee.id}/media`).then((r) => setMedia(r.media)).catch(() => {})
+    api.get<{ media: MediaItem[] }>('/media-feed').then((r) => setMedia(r.media)).catch(() => {})
     api
       .get<{ mentors: Opportunity[]; communities: Opportunity[]; missions: Opportunity[] }>(
         `/employees/${employee.id}/opportunities`,
@@ -72,7 +72,7 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
           </button>
         ) : (
           media.map((m) => (
-            <button key={m.id} className="home-media-thumb" onClick={() => setActiveMedia(m)}>
+            <button key={m.id} className="home-media-thumb" onClick={() => setActiveMedia(m)} title={m.employee_name}>
               {m.media_type === 'photo' ? (
                 <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
               ) : (
@@ -81,6 +81,7 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
                   <span className="home-media-thumb-play">▶</span>
                 </>
               )}
+              {m.employee_name && <span className="home-media-thumb-by">{m.employee_name.split(' ')[0]}</span>}
             </button>
           ))
         )}
