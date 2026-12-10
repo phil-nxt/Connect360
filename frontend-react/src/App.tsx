@@ -6,6 +6,7 @@ import { Topbar } from './components/Topbar'
 import { CheckinDialog } from './components/CheckinDialog'
 import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { SceneryBackdrop, PetalField, Vignette, ChapterCard } from './components/Scenery'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
@@ -32,7 +33,12 @@ function Shell() {
   }
 
   if (!isLoggedIn || !employee) {
-    return <Login />
+    return (
+      <>
+        <PetalField />
+        <Login />
+      </>
+    )
   }
 
   if (!employee.onboarding_completed) {
@@ -68,18 +74,28 @@ function Shell() {
     }
   }
 
+  const pageTitle = NAV_PAGES.find((p) => p.key === page)?.title ?? ''
+
   return (
-    <div className="app-shell">
-      <Sidebar page={page} onNavigate={setPage} />
-      <main className="main">
-        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
-        <ErrorBoundary key={page} label={NAV_PAGES.find((p) => p.key === page)?.title}>
-          {renderPage()}
-        </ErrorBoundary>
-      </main>
-      {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
-      <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
-    </div>
+    <>
+      <SceneryBackdrop />
+      <PetalField />
+      <Vignette />
+      <ChapterCard title={pageTitle} />
+      <div className="app-shell">
+        <Sidebar page={page} onNavigate={setPage} />
+        <main className="main">
+          <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
+          <div className="page-stage" key={page}>
+            <ErrorBoundary label={pageTitle}>
+              {renderPage()}
+            </ErrorBoundary>
+          </div>
+        </main>
+        {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
+        <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
+      </div>
+    </>
   )
 }
 
