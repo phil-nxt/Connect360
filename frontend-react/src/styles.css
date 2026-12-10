@@ -222,6 +222,9 @@ h2 { font-size: 16px; margin: 0 0 10px; }
 }
 .account-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(24,39,75,.12); border-color: var(--violet); }
 
+.role-model-card { border: 1px solid var(--line); font-family: inherit; }
+.role-model-card.selected { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(121,85,232,.25); }
+
 /* ---------- People / Swipe-to-Connect: futuristic arcade theme ---------- */
 @keyframes c360-scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
 @keyframes c360-neon-pulse {

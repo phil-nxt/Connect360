@@ -13,6 +13,7 @@ import { Missions } from './pages/Missions'
 import { Passport } from './pages/Passport'
 import { PlayLearn } from './pages/PlayLearn'
 import { Growth } from './pages/Growth'
+import { CareerPaths } from './pages/CareerPaths'
 import { Knowledge } from './pages/Knowledge'
 import { Insights } from './pages/Insights'
 import { Profile } from './pages/Profile'
@@ -50,6 +51,8 @@ function Shell() {
         return <PlayLearn employee={employee} />
       case 'growth':
         return <Growth employee={employee} />
+      case 'career':
+        return <CareerPaths employee={employee} />
       case 'knowledge':
         return <Knowledge />
       case 'insights':
