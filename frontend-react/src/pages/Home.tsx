@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
-import type { Employee, Opportunity, Passport } from '../types'
+import { api, mediaUrl } from '../api'
+import type { Employee, MediaItem, Opportunity, Passport } from '../types'
+import type { PageKey } from '../nav'
 import { StatCard, XpBar, levelInfo } from '../components/Widgets'
 import { useNarration } from '../useNarration'
 
 const TYPE_ICON: Record<Opportunity['type'], string> = { mentor: '🤝', community: '🌐', mission: '◈' }
 const TYPE_LABEL: Record<Opportunity['type'], string> = { mentor: 'Mentor match', community: 'Community', mission: 'Mission' }
 
-export function Home({ employee }: { employee: Employee }) {
+export function Home({ employee, onNavigate }: { employee: Employee; onNavigate: (page: PageKey) => void }) {
   const [connections, setConnections] = useState<number | null>(null)
   const [passport, setPassport] = useState<Passport | null>(null)
   const [opportunities, setOpportunities] = useState<Opportunity[]>([])
   const [copied, setCopied] = useState(false)
+  const [media, setMedia] = useState<MediaItem[]>([])
+  const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null)
 
   useEffect(() => {
     api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
     api.get<Passport>(`/employees/${employee.id}/passport`).then(setPassport).catch(() => {})
+    api.get<{ media: MediaItem[] }>(`/employees/${employee.id}/media`).then((r) => setMedia(r.media)).catch(() => {})
     api
       .get<{ mentors: Opportunity[]; communities: Opportunity[]; missions: Opportunity[] }>(
         `/employees/${employee.id}/opportunities`,
@@ -54,6 +58,43 @@ export function Home({ employee }: { employee: Employee }) {
 
   return (
     <div className="home-page">
+      <div className="home-media-strip">
+        {media.length === 0 ? (
+          <button className="home-media-empty" onClick={() => onNavigate('profile')}>
+            <span>📷 🎬</span>
+            <span>Add photos & videos to your profile</span>
+          </button>
+        ) : (
+          media.map((m) => (
+            <button key={m.id} className="home-media-thumb" onClick={() => setActiveMedia(m)}>
+              {m.media_type === 'photo' ? (
+                <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
+              ) : (
+                <>
+                  <video src={mediaUrl(m.url)} muted />
+                  <span className="home-media-thumb-play">▶</span>
+                </>
+              )}
+            </button>
+          ))
+        )}
+      </div>
+
+      {activeMedia && (
+        <div className="modal-overlay" onClick={() => setActiveMedia(null)}>
+          <div className="modal home-media-modal" onClick={(e) => e.stopPropagation()}>
+            {activeMedia.media_type === 'photo' ? (
+              <img src={mediaUrl(activeMedia.url)} alt={activeMedia.original_name ?? 'Photo'} />
+            ) : (
+              <video src={mediaUrl(activeMedia.url)} controls autoPlay />
+            )}
+            <button className="btn btn-secondary" style={{ marginTop: 14 }} onClick={() => setActiveMedia(null)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="profile-hero">
         <div className="profile-hero-top">
           <div className="avatar profile-hero-avatar">{employee.avatar_initials}</div>

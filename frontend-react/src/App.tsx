@@ -36,7 +36,7 @@ function Shell() {
   const renderPage = () => {
     switch (page) {
       case 'home':
-        return <Home employee={employee} />
+        return <Home employee={employee} onNavigate={setPage} />
       case 'people':
         return <People employee={employee} />
       case 'requests':
