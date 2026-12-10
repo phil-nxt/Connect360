@@ -53,6 +53,23 @@ def _save_media(
     }
 
 
+class TextPostBody(BaseModel):
+    caption: str
+
+
+@router.post("/{employee_id}/posts")
+def create_text_post(employee_id: int, body: TextPostBody) -> dict:
+    caption = body.caption.strip()[:MAX_CAPTION_LEN]
+    if not caption:
+        raise HTTPException(400, "A text-only post needs some text.")
+    offensive, reason = check_offensive(caption)
+    if offensive:
+        raise HTTPException(422, f"This couldn't be posted: {reason}")
+
+    media_id = _media.add_media(employee_id, "text", None, None, None, caption)
+    return {"id": media_id, "media_type": "text", "caption": caption, "url": None}
+
+
 @router.post("/{employee_id}/photo")
 def upload_photo(employee_id: int, file: UploadFile = File(...), caption: str = Form("")) -> dict:
     return _save_media(employee_id, file, "photo", PHOTO_TYPES, MAX_PHOTO_BYTES, caption)
@@ -68,7 +85,11 @@ def list_media(employee_id: int) -> dict:
     rows = _media.list_media(employee_id)
     return {
         "media": [
-            {**row, "url": f"/api/media/{row['filename']}", "storage_location": media_storage.location_hint(row["filename"])}
+            {
+                **row,
+                "url": f"/api/media/{row['filename']}" if row["filename"] else None,
+                "storage_location": media_storage.location_hint(row["filename"]) if row["filename"] else None,
+            }
             for row in rows
         ]
     }
@@ -79,8 +100,9 @@ def delete_media(employee_id: int, media_id: int) -> dict:
     row = _media.get_media(media_id)
     if not row or row["employee_id"] != employee_id:
         raise HTTPException(404, "Media not found")
-    logger.info("employee %s deleting %s", employee_id, media_storage.location_hint(row["filename"]))
-    media_storage.delete(row["filename"])
+    if row["filename"]:
+        logger.info("employee %s deleting %s", employee_id, media_storage.location_hint(row["filename"]))
+        media_storage.delete(row["filename"])
     _media.delete_media(media_id)
     return {"deleted": media_id}
 
@@ -106,7 +128,12 @@ def media_feed(limit: int = 60, viewer_employee_id: int | None = None) -> dict:
     (see ProfileMediaRepository._personalize) — a deterministic, explainable boost, not an
     ML ranking model."""
     rows = _media.list_all_media(limit, viewer_employee_id)
-    return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
+    return {
+        "media": [
+            {**row, "url": f"/api/media/{row['filename']}" if row["filename"] else None}
+            for row in rows
+        ]
+    }
 
 
 class ExperienceBody(BaseModel):

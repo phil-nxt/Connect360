@@ -12,6 +12,13 @@ os.environ.setdefault("CONNECT360_DB_PATH", str(AGENT_DIR / "database" / "connec
 def ensure_demo_db() -> None:
     db_file = Path(os.environ["CONNECT360_DB_PATH"])
     if not db_file.exists():
+        # Pull the live database down first (no-op if CONNECT360_S3_BUCKET isn't set) —
+        # otherwise a fresh container would always reseed and overwrite real S3 data on
+        # its first write, since seed(reset=True) publishes whatever it builds back to S3.
+        from database.db import sync_from_s3
+
+        sync_from_s3(force=True)
+    if not db_file.exists():
         from database.seed import seed
 
         seed(reset=True)

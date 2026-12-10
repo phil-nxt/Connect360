@@ -747,6 +747,7 @@ h2 { font-size: 16px; margin: 0 0 10px; }
 .chat-suggestions .btn { font-size: 11px; padding: 6px 10px; }
 .chat-panel-input { padding: 10px 14px 12px; border-top: 1px solid var(--line); gap: 8px; }
 .home-post-caption { margin: 10px 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
+.home-post-caption-only { font-size: 18px; font-weight: 600; margin: 8px 0 4px; }
 .home-post-media {
   border-radius: 14px; overflow: hidden; cursor: pointer; max-height: 420px; display: flex;
   justify-content: center; background: #0b1424;

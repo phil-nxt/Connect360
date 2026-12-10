@@ -153,14 +153,14 @@ export interface MediaItem {
   avatar_initials?: string
   role_title?: string
   department?: string
-  media_type: 'photo' | 'video'
-  filename: string
+  media_type: 'photo' | 'video' | 'text'
+  filename: string | null
   original_name: string | null
   caption?: string | null
   like_count?: number
   liked_by_me?: boolean
   created_at: string
-  url: string
+  url: string | null
   storage_location?: string
 }
 

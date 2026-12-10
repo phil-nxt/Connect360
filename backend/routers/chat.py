@@ -52,10 +52,11 @@ def _sse(data: dict) -> str:
 
 
 def _compose_prompt(body: ChatBody) -> str:
-    context = PAGE_CONTEXT.get(body.page or "")
-    if not context:
-        return body.message
-    return f"[Context: the employee is currently viewing {context} in the Connect360 app.]\n{body.message}"
+    bits = [f"the employee's id is {body.actor_id}"]
+    page_context = PAGE_CONTEXT.get(body.page or "")
+    if page_context:
+        bits.append(f"they are currently viewing {page_context}")
+    return f"[Context: {'; '.join(bits)} in the Connect360 app.]\n{body.message}"
 
 
 def _fallback_chunk(message: str) -> str:

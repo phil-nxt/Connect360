@@ -98,16 +98,20 @@ export function Home({ employee }: { employee: Employee }) {
   }
 
   const submitPost = async () => {
-    if (!draft) return
+    if (!draft && !caption.trim()) return
     setUploadError(null)
     setPosting(true)
     try {
-      const result = await api.upload<{ storage_location?: string }>(
-        `/employees/${employee.id}/${draft.kind}`,
-        draft.file,
-        { caption },
-      )
-      if (result.storage_location) console.info(`Uploaded to: ${result.storage_location}`)
+      if (draft) {
+        const result = await api.upload<{ storage_location?: string }>(
+          `/employees/${employee.id}/${draft.kind}`,
+          draft.file,
+          { caption },
+        )
+        if (result.storage_location) console.info(`Uploaded to: ${result.storage_location}`)
+      } else {
+        await api.post(`/employees/${employee.id}/posts`, { caption })
+      }
       setCaption('')
       clearDraft()
       await loadMedia()
@@ -179,7 +183,7 @@ export function Home({ employee }: { employee: Employee }) {
               <span>Video</span>
             </button>
           </div>
-          <button className="btn btn-primary home-composer-post" disabled={!draft || posting} onClick={submitPost}>
+          <button className="btn btn-primary home-composer-post" disabled={(!draft && !caption.trim()) || posting} onClick={submitPost}>
             {posting ? 'Posting…' : '🚀 Post'}
           </button>
         </div>
@@ -209,15 +213,21 @@ export function Home({ employee }: { employee: Employee }) {
                 <span className="muted" style={{ fontSize: 12 }}>{timeAgo(m.created_at)}</span>
               </div>
 
-              {m.caption && <p className="home-post-caption">{m.caption}</p>}
+              {m.caption && (
+                <p className={m.media_type === 'text' ? 'home-post-caption home-post-caption-only' : 'home-post-caption'}>
+                  {m.caption}
+                </p>
+              )}
 
-              <div className="home-post-media" onClick={() => setActiveMedia(m)}>
-                {m.media_type === 'photo' ? (
-                  <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
-                ) : (
-                  <video src={mediaUrl(m.url)} controls />
-                )}
-              </div>
+              {m.media_type !== 'text' && m.url && (
+                <div className="home-post-media" onClick={() => setActiveMedia(m)}>
+                  {m.media_type === 'photo' ? (
+                    <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
+                  ) : (
+                    <video src={mediaUrl(m.url)} controls />
+                  )}
+                </div>
+              )}
 
               <div className="home-post-actions">
                 <button
