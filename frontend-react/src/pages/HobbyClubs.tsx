@@ -40,6 +40,11 @@ const CLUB_ICON: Record<string, string> = {
   'Art & Sketching Studio': '🎨',
   'Podcast & Storytelling Club': '🎙️',
   'Weekend Hackers & Side Projects': '🛠️',
+  'Tree Plantation & Urban Greening': '🌲',
+  'Special Needs Support Circle': '🤝',
+  'Road Safety & Civic Awareness Drive': '🚦',
+  'E-Waste & Recycling Drive': '🔌',
+  'Girl Child Education Fund': '🎓',
 }
 
 interface Accent {

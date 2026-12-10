@@ -22,7 +22,7 @@ export const NAV_GROUPS = [
   { key: 'connect', icon: '◎', label: 'Connect', pages: ['people', 'requests'] },
   { key: 'community', icon: '🎉', label: 'Community', pages: ['clubs', 'missions'] },
   { key: 'grow', icon: '🌱', label: 'Grow', pages: ['opportunities', 'growth'] },
-  { key: 'rewards', icon: '🏆', label: 'Rewards', pages: ['passport', 'play'] },
+  { key: 'rewards', icon: '🏆', label: 'Play', pages: ['passport', 'play'] },
   { key: 'insights', icon: '▥', label: 'Insights', pages: ['insights'] },
 ] as const satisfies readonly { key: string; icon: string; label: string; pages: readonly PageKey[] }[]
 
