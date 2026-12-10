@@ -7,6 +7,7 @@ const CATEGORY_ICON: Record<string, string> = {
   'AI & Innovation': '🤖',
   'Cross-functional': '🌐',
   Onboarding: '🌱',
+  'CSR Activity': '🌍',
 }
 
 const CLUB_ICON: Record<string, string> = {
@@ -17,6 +18,16 @@ const CLUB_ICON: Record<string, string> = {
   'Home Cooks & Bakers': '🍰',
   'Music Makers Circle': '🎸',
   'Gardening & Plant Parents': '🪴',
+  'Plantation Club': '🌳',
+  'Social Responsibility Circle': '🤲',
+  'Neighbourhood Cleanup Crew': '🧹',
+  'Blood Donation & Health Camp Club': '🩸',
+  'Education for All Volunteers': '📖',
+  'Animal Welfare Club': '🐾',
+  'Elderly Care Outreach': '👵',
+  'Chess & Strategy Club': '♟️',
+  'Movie Buffs Circle': '🎬',
+  'Travel & Explorers Club': '✈️',
 }
 
 interface Accent {
@@ -41,7 +52,7 @@ function avatarColor(id: number): string {
 
 const TAG_CLASS: Record<string, string> = { pink: '', violet: 'blue', aqua: 'green', lime: 'green', gold: 'gold' }
 
-type Filter = 'all' | 'hobby' | 'other' | 'mine'
+type Filter = 'all' | 'hobby' | 'csr' | 'other' | 'mine'
 
 export function HobbyClubs({ employee }: { employee: Employee }) {
   const [communities, setCommunities] = useState<Community[] | null>(null)
@@ -80,13 +91,16 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
   }
 
   const hobbyCount = communities?.filter((c) => c.category === 'Hobby Clubs').length ?? 0
-  const joinedCount = communities?.filter((c) => c.is_member).length ?? 0
+  const csrCount = communities?.filter((c) => c.category === 'CSR Activity').length ?? 0
+  const myClubs = useMemo(() => communities?.filter((c) => c.is_member) ?? [], [communities])
+  const joinedCount = myClubs.length
 
   const filtered = useMemo(() => {
     if (!communities) return []
     let list = communities
     if (filter === 'hobby') list = list.filter((c) => c.category === 'Hobby Clubs')
-    else if (filter === 'other') list = list.filter((c) => c.category !== 'Hobby Clubs')
+    else if (filter === 'csr') list = list.filter((c) => c.category === 'CSR Activity')
+    else if (filter === 'other') list = list.filter((c) => c.category !== 'Hobby Clubs' && c.category !== 'CSR Activity')
     else if (filter === 'mine') list = list.filter((c) => c.is_member)
     if (query.trim()) {
       const q = query.trim().toLowerCase()
@@ -126,6 +140,27 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
         </div>
       )}
 
+      <div className="card my-clubs-card">
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+          <h2 style={{ margin: 0 }}>🏆 My Clubs</h2>
+          <span className="muted" style={{ fontSize: 12 }}>{joinedCount} joined</span>
+        </div>
+        {myClubs.length === 0 ? (
+          <p className="muted" style={{ marginTop: 8 }}>
+            You haven't joined any clubs yet — hit "Join club" on one below and it'll show up here.
+          </p>
+        ) : (
+          <div className="my-clubs-row">
+            {myClubs.map((c) => (
+              <div key={c.id} className="my-club-chip">
+                <span className="my-club-chip-icon">{CLUB_ICON[c.name] ?? CATEGORY_ICON[c.category] ?? '✨'}</span>
+                <span>{c.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="club-search">
         <span className="icon">🔎</span>
         <input placeholder="Search clubs by name or topic…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -138,8 +173,11 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
         <button className={`chip ${filter === 'hobby' ? 'active' : ''}`} onClick={() => setFilter('hobby')}>
           🎲 Hobby clubs <span className="count">{hobbyCount}</span>
         </button>
+        <button className={`chip ${filter === 'csr' ? 'active' : ''}`} onClick={() => setFilter('csr')}>
+          🌍 CSR Activity <span className="count">{csrCount}</span>
+        </button>
         <button className={`chip ${filter === 'other' ? 'active' : ''}`} onClick={() => setFilter('other')}>
-          🤝 Work circles <span className="count">{(communities?.length ?? 0) - hobbyCount}</span>
+          🤝 Work circles <span className="count">{(communities?.length ?? 0) - hobbyCount - csrCount}</span>
         </button>
         <button className={`chip ${filter === 'mine' ? 'active' : ''}`} onClick={() => setFilter('mine')}>
           ✅ My clubs <span className="count">{joinedCount}</span>

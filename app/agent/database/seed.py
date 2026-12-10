@@ -209,6 +209,16 @@ COMMUNITIES = [
     ("Home Cooks & Bakers", "Share recipes, swap cooking hacks and trade kitchen wins and fails.", "Hobby Clubs"),
     ("Music Makers Circle", "For colleagues who play instruments, sing or just love talking music.", "Hobby Clubs"),
     ("Gardening & Plant Parents", "Trade plant care tips and show off your desk and balcony gardens.", "Hobby Clubs"),
+    ("Plantation Club", "Organize and join tree-planting drives around our office locations.", "CSR Activity"),
+    ("Social Responsibility Circle", "Plan and take part in community volunteering and outreach initiatives.", "CSR Activity"),
+    ("Neighbourhood Cleanup Crew", "Local cleanup drives to keep our office neighbourhoods litter-free.", "CSR Activity"),
+    ("Blood Donation & Health Camp Club", "Organize blood donation drives and basic health awareness camps.", "CSR Activity"),
+    ("Education for All Volunteers", "Tutor and mentor underprivileged students in literacy and basic skills.", "CSR Activity"),
+    ("Animal Welfare Club", "Support local shelters with adoption drives, supplies and volunteer visits.", "CSR Activity"),
+    ("Elderly Care Outreach", "Visit and support elderly care homes with company and small comforts.", "CSR Activity"),
+    ("Chess & Strategy Club", "Casual and competitive chess, bridge and strategy game sessions.", "Hobby Clubs"),
+    ("Movie Buffs Circle", "Discuss films, swap recommendations and run the occasional watch party.", "Hobby Clubs"),
+    ("Travel & Explorers Club", "Share trip stories, tips and plan the occasional group getaway.", "Hobby Clubs"),
 ]
 
 MISSIONS = [
@@ -430,6 +440,25 @@ def seed(reset: bool = True) -> None:
             9: ["Oluwaseun Bello", "Saif Ahmed"],
         }
         for idx, members in HOBBY_CLUB_MEMBERS.items():
+            for member in members:
+                conn.execute(
+                    "INSERT INTO community_members (community_id, employee_id) VALUES (?, ?)",
+                    (community_ids[idx], employee_ids[member]),
+                )
+
+        CSR_CLUB_MEMBERS = {
+            11: ["Kwame Asante", "Wei Zhang"],
+            12: ["Hannah Schmidt", "Isabella Rossi"],
+            13: ["Fatima Al-Sayed"],
+            14: ["Liam O'Connor", "Daniel Kim"],
+            15: ["Geetha Nair", "Meera Pillai"],
+            16: ["Robert Fox"],
+            17: ["Aisha Khan", "Dana Osei"],
+            18: ["Arjun Rao", "Saif Ahmed"],
+            19: ["Sofia Alvarez", "Yuki Tanaka"],
+            20: ["James Lee", "Carlos Ibarra", "Noor Fatima"],
+        }
+        for idx, members in CSR_CLUB_MEMBERS.items():
             for member in members:
                 conn.execute(
                     "INSERT INTO community_members (community_id, employee_id) VALUES (?, ?)",

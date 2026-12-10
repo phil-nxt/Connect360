@@ -8,7 +8,6 @@ import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ChatWidget } from './components/ChatWidget'
 import { AskDgsWidget } from './components/AskDgsWidget'
-import { SceneryBackdrop, Vignette, ChapterCard } from './components/Scenery'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
@@ -74,26 +73,21 @@ function Shell() {
   const pageTitle = NAV_PAGES.find((p) => p.key === page)?.title ?? ''
 
   return (
-    <>
-      <SceneryBackdrop />
-      <Vignette />
-      <ChapterCard title={pageTitle} />
-      <div className="app-shell">
-        <Sidebar page={page} onNavigate={setPage} />
-        <main className="main">
-          <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
-          <div className="page-stage" key={page}>
-            <ErrorBoundary label={pageTitle}>
-              {renderPage()}
-            </ErrorBoundary>
-          </div>
-        </main>
-        {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
-        <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
-        <ChatWidget page={page} employee={employee} onNavigate={setPage} />
-        <AskDgsWidget />
-      </div>
-    </>
+    <div className="app-shell">
+      <Sidebar page={page} onNavigate={setPage} />
+      <main className="main">
+        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
+        <div className="page-stage" key={page}>
+          <ErrorBoundary label={pageTitle}>
+            {renderPage()}
+          </ErrorBoundary>
+        </div>
+      </main>
+      {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
+      <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
+      <ChatWidget page={page} employee={employee} onNavigate={setPage} />
+      <AskDgsWidget />
+    </div>
   )
 }
 
