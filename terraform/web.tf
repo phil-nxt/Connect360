@@ -2,6 +2,10 @@
 # app only talks to S3 and Bedrock, both reachable over the public AWS API endpoints App
 # Runner already egresses to, so there's no private resource to justify the extra complexity.
 
+data "aws_s3_bucket" "agent_data" {
+  bucket = var.agent_data_bucket_name
+}
+
 resource "aws_ecr_repository" "web" {
   name                 = "${lower(var.project_name)}-${var.target_name}-web"
   image_tag_mutability = "MUTABLE"
@@ -53,14 +57,15 @@ resource "aws_iam_role" "apprunner_instance" {
 
 data "aws_iam_policy_document" "apprunner_instance_permissions" {
   # Same data bucket the AgentCore Runtime persists to — one shared source of truth
-  # (app/agent/database/db.py is the exact module both processes import).
+  # (app/agent/database/db.py is the exact module both processes import). Looked up by
+  # name via data.aws_s3_bucket below, not a resource this config creates.
   statement {
     sid = "SharedDataBucket"
     actions = [
       "s3:Abort*", "s3:DeleteObject*", "s3:GetBucket*", "s3:GetObject*", "s3:List*",
       "s3:PutObject", "s3:PutObjectTagging",
     ]
-    resources = [aws_s3_bucket.data.arn, "${aws_s3_bucket.data.arn}/*"]
+    resources = [data.aws_s3_bucket.agent_data.arn, "${data.aws_s3_bucket.agent_data.arn}/*"]
   }
 
   statement {
@@ -106,7 +111,7 @@ resource "aws_apprunner_service" "web" {
           # Code dir is writable on App Runner, unlike AgentCore Runtime — /tmp isn't
           # required, but used anyway to keep both deploy targets' behavior identical.
           CONNECT360_DB_PATH      = "/tmp/connect360.db"
-          CONNECT360_S3_BUCKET    = aws_s3_bucket.data.id
+          CONNECT360_S3_BUCKET    = data.aws_s3_bucket.agent_data.id
           CONNECT360_MEDIA_BUCKET = aws_s3_bucket.profile_media.id
         }
       }
