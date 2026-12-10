@@ -20,7 +20,13 @@ def personal_engagement_summary(employee_id: int) -> dict | None:
     }
 
 
-def engagement_summary() -> dict:
+def engagement_summary(employee_id: int) -> dict | None:
+    """Aggregate, company-wide engagement analytics — gated to managers/admins only. Returns
+    None if the employee doesn't exist or isn't authorized, so callers can turn that into a
+    404/403 instead of silently handing out aggregate data to anyone who asks."""
+    employee = _employees.get_by_id(employee_id)
+    if not employee or employee["user_role"] not in ("manager", "admin"):
+        return None
     return {
         "active_employees": _analytics.active_employee_count(),
         "meaningful_connections": _analytics.meaningful_connections_count(),

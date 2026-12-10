@@ -59,8 +59,8 @@ export function Insights({ employee }: { employee: Employee }) {
   const allowed = employee.user_role === 'manager' || employee.user_role === 'admin'
 
   useEffect(() => {
-    if (allowed) api.get<InsightsType>('/insights').then(setData)
-  }, [allowed])
+    if (allowed) api.get<InsightsType>(`/insights?employee_id=${employee.id}`).then(setData).catch(() => {})
+  }, [allowed, employee.id])
 
   if (!allowed) {
     return (

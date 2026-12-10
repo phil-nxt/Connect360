@@ -8,8 +8,11 @@ router = APIRouter(prefix="/api", tags=["insights"])
 
 
 @router.get("/insights")
-def insights():
-    return get_engagement_insights()
+def insights(employee_id: int):
+    summary = get_engagement_insights(employee_id)
+    if summary is None:
+        raise HTTPException(status_code=403, detail="aggregate insights are restricted to managers and admins")
+    return summary
 
 
 @router.get("/insights/me")
