@@ -15,7 +15,7 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
           <small>BY DENTSU</small>
         </div>
       </div>
-      {NAV_PAGES.map((p) => (
+      {NAV_PAGES.filter((p) => p.key !== 'knowledge').map((p) => (
         <button
           key={p.key}
           className={`nav-btn ${p.key === page ? 'active' : ''}`}

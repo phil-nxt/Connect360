@@ -18,6 +18,7 @@ import { HobbyClubs } from './pages/HobbyClubs'
 import { Passport } from './pages/Passport'
 import { PlayLearn } from './pages/PlayLearn'
 import { Growth } from './pages/Growth'
+import { Knowledge } from './pages/Knowledge'
 import { Insights } from './pages/Insights'
 import { Profile } from './pages/Profile'
 import { Login } from './pages/Login'
@@ -61,6 +62,8 @@ function Shell() {
         return <PlayLearn employee={employee} />
       case 'growth':
         return <Growth employee={employee} />
+      case 'knowledge':
+        return <Knowledge />
       case 'insights':
         return <Insights employee={employee} />
       case 'profile':
