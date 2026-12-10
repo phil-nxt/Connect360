@@ -1,5 +1,9 @@
 import type { GenkiState } from './GenkiContext'
 
+/** `/genki.svg` alone 404s behind this app's `/app/5173/` base path (see vite.config.ts) —
+ *  every <img> must resolve it through BASE_URL like api.ts does for fetches. */
+export const GENKI_SVG = `${import.meta.env.BASE_URL}genki.svg`
+
 export interface GenkiMessage {
   state: GenkiState
   text: string

@@ -34,6 +34,12 @@ const CLUB_ICON: Record<string, string> = {
   'Mental Health & Wellbeing Allies': '🧘',
   'Digital Literacy for Seniors': '💻',
   'Disaster Relief Response Team': '🚨',
+  'Clean Water Access Initiative': '💧',
+  'Financial Literacy for Communities': '💰',
+  'Yoga & Mindfulness Circle': '🧘‍♀️',
+  'Art & Sketching Studio': '🎨',
+  'Podcast & Storytelling Club': '🎙️',
+  'Weekend Hackers & Side Projects': '🛠️',
 }
 
 interface Accent {
@@ -59,6 +65,7 @@ function avatarColor(id: number): string {
 const TAG_CLASS: Record<string, string> = { pink: '', violet: 'blue', aqua: 'green', lime: 'green', gold: 'gold' }
 
 type Filter = 'all' | 'hobby' | 'csr' | 'other' | 'mine'
+type Sort = 'az' | 'popular'
 
 export function HobbyClubs({ employee }: { employee: Employee }) {
   const [communities, setCommunities] = useState<Community[] | null>(null)
@@ -66,6 +73,7 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
   const [busyId, setBusyId] = useState<number | null>(null)
   const [justJoinedId, setJustJoinedId] = useState<number | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
+  const [sort, setSort] = useState<Sort>('popular')
   const [query, setQuery] = useState('')
 
   const load = async () => {
@@ -96,6 +104,18 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
     }
   }
 
+  const leave = async (communityId: number) => {
+    setBusyId(communityId)
+    try {
+      await api.post(`/communities/${communityId}/leave`, { employee_id: employee.id })
+      await load()
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const hobbyCount = communities?.filter((c) => c.category === 'Hobby Clubs').length ?? 0
   const csrCount = communities?.filter((c) => c.category === 'CSR Activity').length ?? 0
   const myClubs = useMemo(() => communities?.filter((c) => c.is_member) ?? [], [communities])
@@ -112,8 +132,11 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
       const q = query.trim().toLowerCase()
       list = list.filter((c) => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))
     }
+    list = [...list].sort((a, b) =>
+      sort === 'popular' ? b.member_count - a.member_count : a.name.localeCompare(b.name)
+    )
     return list
-  }, [communities, filter, query])
+  }, [communities, filter, query, sort])
 
   return (
     <div>
@@ -161,15 +184,30 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
               <div key={c.id} className="my-club-chip">
                 <span className="my-club-chip-icon">{CLUB_ICON[c.name] ?? CATEGORY_ICON[c.category] ?? '✨'}</span>
                 <span>{c.name}</span>
+                <button
+                  className="my-club-chip-leave"
+                  title="Leave club"
+                  aria-label={`Leave ${c.name}`}
+                  disabled={busyId === c.id}
+                  onClick={() => leave(c.id)}
+                >
+                  ✕
+                </button>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div className="club-search">
-        <span className="icon">🔎</span>
-        <input placeholder="Search clubs by name or topic…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <div className="club-search-row">
+        <div className="club-search">
+          <span className="icon">🔎</span>
+          <input placeholder="Search clubs by name or topic…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <select className="club-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="popular">Sort: Most popular</option>
+          <option value="az">Sort: A–Z</option>
+        </select>
       </div>
 
       <div className="chip-row">
@@ -211,7 +249,10 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
                 <div className="club-icon" style={{ background: accent.icon }}>
                   {icon}
                 </div>
-                <span className={`tag ${TAG_CLASS[accent.tag]}`}>{isHobby ? '🎲 Hobby Club' : c.category}</span>
+                <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className={`tag ${TAG_CLASS[accent.tag]}`}>{isHobby ? '🎲 Hobby Club' : c.category}</span>
+                  {c.member_count >= 3 && <span className="tag gold" style={{ fontSize: 10.5 }}>🔥 Trending</span>}
+                </div>
                 <h3 style={{ margin: '10px 0 2px' }}>{c.name}</h3>
                 <p className="club-desc">{c.description}</p>
 
@@ -225,14 +266,24 @@ export function HobbyClubs({ employee }: { employee: Employee }) {
                     {c.member_count > 3 && <div className="mini-more">+{c.member_count - 3}</div>}
                     {c.member_count === 0 && <span className="muted" style={{ fontSize: 11 }}>Be the first to join</span>}
                   </div>
-                  <button
-                    className={`btn ${c.is_member ? 'btn-club-joined' : 'btn-primary'}`}
-                    disabled={busyId === c.id || c.is_member}
-                    onClick={() => join(c.id)}
-                    style={justJoined ? { animation: 'c360-pop .4s ease' } : undefined}
-                  >
-                    {c.is_member ? '✓ Joined' : busyId === c.id ? 'Joining…' : 'Join club'}
-                  </button>
+                  {c.is_member ? (
+                    <button
+                      className="btn btn-club-leave"
+                      disabled={busyId === c.id}
+                      onClick={() => leave(c.id)}
+                    >
+                      {busyId === c.id ? 'Leaving…' : '✓ Joined · Leave'}
+                    </button>
+                  ) : (
+                    <button
+                      className="btn btn-primary"
+                      disabled={busyId === c.id}
+                      onClick={() => join(c.id)}
+                      style={justJoined ? { animation: 'c360-pop .4s ease' } : undefined}
+                    >
+                      {busyId === c.id ? 'Joining…' : 'Join club'}
+                    </button>
+                  )}
                 </div>
               </div>
             )

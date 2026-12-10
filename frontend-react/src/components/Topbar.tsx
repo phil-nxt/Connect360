@@ -7,10 +7,12 @@ export function Topbar({
   page,
   employee,
   onCheckin,
+  onNavigate,
 }: {
   page: PageKey
   employee: Employee
   onCheckin: () => void
+  onNavigate: (p: PageKey) => void
 }) {
   const { logout } = useEmployee()
   const title = NAV_PAGES.find((p) => p.key === page)?.title ?? page
@@ -68,6 +70,16 @@ export function Topbar({
                 <button
                   className="btn btn-ghost"
                   style={{ width: '100%', marginTop: 8, justifyContent: 'center' }}
+                  onClick={() => {
+                    setMenuOpen(false)
+                    onNavigate('profile')
+                  }}
+                >
+                  ⚙ My Profile & Privacy
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  style={{ width: '100%', marginTop: 6, justifyContent: 'center' }}
                   onClick={() => {
                     setMenuOpen(false)
                     logout()

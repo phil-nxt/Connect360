@@ -92,7 +92,7 @@ function Shell() {
     <div className="app-shell">
       <Sidebar page={page} onNavigate={setPage} />
       <main className="main">
-        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} />
+        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} onNavigate={setPage} />
         <div className="page-stage" key={page}>
           <ErrorBoundary label={pageTitle}>
             {renderPage()}

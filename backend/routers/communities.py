@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from repositories.community_repository import CommunityRepository
-from tools.community_missions import join_community, list_communities
+from tools.community_missions import join_community, leave_community, list_communities
 
 router = APIRouter(prefix="/api/communities", tags=["communities"])
 
@@ -28,3 +28,8 @@ def get_communities(employee_id: int | None = None):
 @router.post("/{community_id}/join")
 def join(community_id: int, body: JoinBody):
     return join_community(body.employee_id, community_id)
+
+
+@router.post("/{community_id}/leave")
+def leave(community_id: int, body: JoinBody):
+    return leave_community(body.employee_id, community_id)

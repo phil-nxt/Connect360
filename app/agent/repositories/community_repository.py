@@ -25,6 +25,12 @@ class CommunityRepository(BaseRepository):
             (community_id, employee_id),
         )
 
+    def leave(self, community_id: int, employee_id: int) -> None:
+        self.execute(
+            "DELETE FROM community_members WHERE community_id = ? AND employee_id = ?",
+            (community_id, employee_id),
+        )
+
     def is_member(self, community_id: int, employee_id: int) -> bool:
         row = self.fetch_one(
             "SELECT 1 AS present FROM community_members WHERE community_id = ? AND employee_id = ?",

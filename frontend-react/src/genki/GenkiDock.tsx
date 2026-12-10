@@ -1,5 +1,6 @@
 import './genki.css'
 import { useGenki } from './GenkiContext'
+import { GENKI_SVG } from './messages'
 
 /** Persistent companion avatar — fixed position lands inside the sidebar column
  *  without threading props through Sidebar.tsx (sidebar is 248px wide). */
@@ -26,7 +27,7 @@ export function GenkiDock() {
         }
       }}
     >
-      <img src="/genki.svg" alt="" width={64} height={64} />
+      <img src={GENKI_SVG} alt="" width={64} height={64} />
       {dockText && (
         <div className="genki-dock-bubble" role="status" aria-live="polite">
           {dockText}

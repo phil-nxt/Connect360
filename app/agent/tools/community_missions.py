@@ -28,6 +28,19 @@ def join_community(employee_id: int, community_id: int) -> dict:
 
 
 @tool
+def leave_community(employee_id: int, community_id: int) -> dict:
+    """Remove an employee from a community by id. Idempotent — leaving when not a member has no effect.
+
+    Args:
+        employee_id: the employee leaving.
+        community_id: the community to leave.
+    """
+    _communities.leave(community_id, employee_id)
+    log_activity(employee_id, "leave_community", f"community_id={community_id}", "left")
+    return {"community_id": community_id, "member_count": _communities.member_count(community_id)}
+
+
+@tool
 def list_missions(status: str = "open") -> dict:
     """List shared missions, optionally filtered by status (open, in_progress, completed, archived).
 
