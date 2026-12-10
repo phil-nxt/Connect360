@@ -45,6 +45,9 @@ resource "aws_lambda_function" "web" {
       CONNECT360_DB_PATH      = "/tmp/connect360.db"
       CONNECT360_S3_BUCKET    = data.aws_s3_bucket.agent_data.id
       CONNECT360_MEDIA_BUCKET = aws_s3_bucket.profile_media.id
+      # Only /tmp is writable in Lambda's image filesystem — seed.py's demo media writes to
+      # this dir on cold start (real uploads go straight to CONNECT360_MEDIA_BUCKET above).
+      CONNECT360_MEDIA_DIR = "/tmp/media_uploads"
     }
   }
 
