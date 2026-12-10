@@ -1,0 +1,12 @@
+[project]
+name = "connect360-frontend"
+version = "0.1.0"
+description = "Connect360 Streamlit frontend (local demo UI for the Connect360 Strands agent)"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.38",
+    "boto3>=1.34",
+]
+
+[tool.uv]
+package = false
