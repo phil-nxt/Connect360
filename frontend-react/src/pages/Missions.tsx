@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { Employee, Mission, MissionProgress } from '../types'
+import { useGenki } from '../genki/GenkiContext'
+import { GENKI_MESSAGES } from '../genki/messages'
 
 interface PendingContribution {
   id: number
@@ -24,6 +26,8 @@ export function Missions({ employee }: { employee: Employee }) {
   const [error, setError] = useState<string | null>(null)
   const [busyMissionId, setBusyMissionId] = useState<number | null>(null)
   const isValidator = employee.user_role === 'manager' || employee.user_role === 'admin'
+  const { react } = useGenki()
+  const completedMissions = useRef<Set<number>>(new Set())
 
   const load = async () => {
     try {
@@ -34,6 +38,12 @@ export function Missions({ employee }: { employee: Employee }) {
         list.map((m) => api.get<MissionProgress>(`/missions/${m.id}/progress`).then((d) => [m.id, d] as const)),
       )
       setDetails(Object.fromEntries(detailEntries))
+      detailEntries.forEach(([id, d]) => {
+        if (d.progress >= 1 && !completedMissions.current.has(id)) {
+          completedMissions.current.add(id)
+          react(GENKI_MESSAGES.missionComplete())
+        }
+      })
     } catch (e) {
       setError((e as Error).message)
       return

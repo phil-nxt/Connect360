@@ -4,6 +4,8 @@ import type { Achievement, Employee, Passport, Quiz, QuizQuestion } from '../typ
 import { levelInfo } from '../components/Widgets'
 import { dailyIndex, getStreak, markPlayedToday } from '../dailyBoost'
 import { MemoryMatchGame, WouldYouRatherGame } from '../components/MiniGames'
+import { useGenki } from '../genki/GenkiContext'
+import { GENKI_MESSAGES } from '../genki/messages'
 
 interface AttemptResult {
   is_correct: boolean
@@ -28,6 +30,7 @@ export function PlayLearn({ employee }: { employee: Employee }) {
   const [passport, setPassport] = useState<Passport | null>(null)
   const [achievementLookup, setAchievementLookup] = useState<Record<string, Achievement>>({})
   const [streak, setStreak] = useState(() => getStreak(employee.id))
+  const { react } = useGenki()
 
   useEffect(() => {
     api.get<Quiz[]>('/quizzes').then((qs) => {
@@ -37,6 +40,7 @@ export function PlayLearn({ employee }: { employee: Employee }) {
         api.get<QuizQuestion[]>(`/quizzes/${todays.id}/questions`).then((qqs) => {
           setQuestions(qqs)
           setIndex(dailyIndex(qqs.length))
+          react(GENKI_MESSAGES.gameStarted())
         })
     })
     api.get<Passport>(`/employees/${employee.id}/passport`).then((p) => {
@@ -60,7 +64,19 @@ export function PlayLearn({ employee }: { employee: Employee }) {
     if (res.points_awarded > 0) {
       setPassport((p) => (p ? { ...p, xp: p.xp + res.points_awarded } : p))
     }
-    setStreak(markPlayedToday(employee.id))
+    const newStreak = markPlayedToday(employee.id)
+    setStreak(newStreak)
+
+    if (res.newly_earned_stamps.length > 0) {
+      react(GENKI_MESSAGES.stampEarned(res.newly_earned_stamps[0]))
+    } else if (res.is_correct) {
+      react(GENKI_MESSAGES.gameCorrect(res.points_awarded))
+    } else {
+      react(GENKI_MESSAGES.gameIncorrect())
+    }
+    if (newStreak > 1 && newStreak > streak) {
+      window.setTimeout(() => react(GENKI_MESSAGES.streakContinues(newStreak)), 2000)
+    }
   }
 
   const next = () => setIndex((i) => (questions.length ? (i + 1) % questions.length : 0))

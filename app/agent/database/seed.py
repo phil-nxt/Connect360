@@ -219,6 +219,12 @@ COMMUNITIES = [
     ("Chess & Strategy Club", "Casual and competitive chess, bridge and strategy game sessions.", "Hobby Clubs"),
     ("Movie Buffs Circle", "Discuss films, swap recommendations and run the occasional watch party.", "Hobby Clubs"),
     ("Travel & Explorers Club", "Share trip stories, tips and plan the occasional group getaway.", "Hobby Clubs"),
+    ("Sustainability & Zero-Waste Champions", "Run office recycling drives and share tips for cutting everyday waste.", "CSR Activity"),
+    ("Food Donation & Hunger Relief Drive", "Organize food collection drives and volunteer shifts at local food banks.", "CSR Activity"),
+    ("Women Empowerment Network", "Mentor and advocate for women in the community through skills workshops.", "CSR Activity"),
+    ("Mental Health & Wellbeing Allies", "Peer-support circle raising awareness and running wellbeing check-in sessions.", "CSR Activity"),
+    ("Digital Literacy for Seniors", "Teach basic digital skills to senior citizens in the local community.", "CSR Activity"),
+    ("Disaster Relief Response Team", "Coordinate rapid volunteer and donation response when disasters strike nearby.", "CSR Activity"),
 ]
 
 MISSIONS = [
@@ -457,6 +463,12 @@ def seed(reset: bool = True) -> None:
             18: ["Arjun Rao", "Saif Ahmed"],
             19: ["Sofia Alvarez", "Yuki Tanaka"],
             20: ["James Lee", "Carlos Ibarra", "Noor Fatima"],
+            21: ["Meera Raman", "Ronit Kumar"],
+            22: ["Shivangi Bakshi", "Oluwaseun Bello"],
+            23: ["Lina Petrova", "Hannah Schmidt"],
+            24: ["Priya Menon", "Tariq Hassan"],
+            25: ["Saif Ahmed", "Arjun Rao"],
+            26: ["Daniel Kim", "Ananya Jay"],
         }
         for idx, members in CSR_CLUB_MEMBERS.items():
             for member in members:

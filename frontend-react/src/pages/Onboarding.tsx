@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { useEmployee } from '../context/EmployeeContext'
+import { useGenki } from '../genki/GenkiContext'
+import { GenkiInlineBubble } from '../genki/GenkiInlineBubble'
+import { GENKI_MESSAGES } from '../genki/messages'
 import type { Employee } from '../types'
 
 interface FormState {
@@ -41,11 +44,21 @@ type Question = {
 
 export function Onboarding({ employee }: { employee: Employee }) {
   const { updateEmployee } = useEmployee()
+  const { react } = useGenki()
   const [form, setForm] = useState<FormState>(INITIAL)
   const [step, setStep] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [skipping, setSkipping] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    react(
+      step === 0
+        ? GENKI_MESSAGES.firstLogin(employee.name.split(' ')[0])
+        : GENKI_MESSAGES.onboardingStep("You're doing great — almost there!"),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step])
 
   const set = (key: keyof FormState) => (v: string) => setForm((prev) => ({ ...prev, [key]: v }))
 
@@ -157,8 +170,10 @@ export function Onboarding({ employee }: { employee: Employee }) {
         bio: form.bio,
       })
       updateEmployee(updated)
+      react(GENKI_MESSAGES.profileComplete())
     } catch (e) {
       setError((e as Error).message)
+      react(GENKI_MESSAGES.actionFailed())
     } finally {
       setSubmitting(false)
     }
@@ -189,6 +204,8 @@ export function Onboarding({ employee }: { employee: Employee }) {
             <small style={{ color: 'var(--muted)' }}>LET'S BUILD YOUR PROFILE</small>
           </div>
         </div>
+
+        <GenkiInlineBubble />
 
         <div className="muted" style={{ fontSize: 11.5, marginBottom: 6 }}>
           Question {step + 1} of {total}
