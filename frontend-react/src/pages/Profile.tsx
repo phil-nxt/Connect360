@@ -23,6 +23,7 @@ export function Profile({ employee }: { employee: Employee }) {
   const [media, setMedia] = useState<MediaItem[]>([])
   const [mediaError, setMediaError] = useState<string | null>(null)
   const [uploading, setUploading] = useState<'photo' | 'video' | null>(null)
+  const [deletingId, setDeletingId] = useState<number | null>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
 
@@ -73,12 +74,27 @@ export function Profile({ employee }: { employee: Employee }) {
     }
     setUploading(kind)
     try {
-      await api.upload(`/employees/${employee.id}/${kind}`, file)
+      const result = await api.upload<{ storage_location?: string }>(`/employees/${employee.id}/${kind}`, file)
+      if (result.storage_location) console.info(`Uploaded to: ${result.storage_location}`)
       await loadMedia()
     } catch (e) {
       setMediaError((e as Error).message)
     } finally {
       setUploading(null)
+    }
+  }
+
+  const deleteMedia = async (item: MediaItem) => {
+    if (!window.confirm('Delete this media? This also removes it from the shared feed and storage.')) return
+    setDeletingId(item.id)
+    setMediaError(null)
+    try {
+      await api.delete(`/employees/${employee.id}/media/${item.id}`)
+      await loadMedia()
+    } catch (e) {
+      setMediaError((e as Error).message)
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -218,7 +234,22 @@ export function Profile({ employee }: { employee: Employee }) {
         {photos.length > 0 && (
           <div className="media-grid" style={{ marginTop: 14 }}>
             {photos.map((m) => (
-              <img key={m.id} className="media-grid-item" src={mediaUrl(m.url)} alt={m.original_name ?? 'Profile photo'} />
+              <div key={m.id} className="media-grid-cell">
+                <img className="media-grid-item" src={mediaUrl(m.url)} alt={m.original_name ?? 'Profile photo'} />
+                <button
+                  className="media-grid-delete"
+                  disabled={deletingId === m.id}
+                  onClick={() => deleteMedia(m)}
+                  title="Delete photo"
+                >
+                  {deletingId === m.id ? '…' : '🗑'}
+                </button>
+                {m.storage_location && (
+                  <div className="media-grid-location" title={m.storage_location}>
+                    {m.storage_location}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         )}
@@ -226,7 +257,22 @@ export function Profile({ employee }: { employee: Employee }) {
         {videos.length > 0 && (
           <div className="media-grid" style={{ marginTop: 14 }}>
             {videos.map((m) => (
-              <video key={m.id} className="media-grid-item" src={mediaUrl(m.url)} controls />
+              <div key={m.id} className="media-grid-cell">
+                <video className="media-grid-item" src={mediaUrl(m.url)} controls />
+                <button
+                  className="media-grid-delete"
+                  disabled={deletingId === m.id}
+                  onClick={() => deleteMedia(m)}
+                  title="Delete video"
+                >
+                  {deletingId === m.id ? '…' : '🗑'}
+                </button>
+                {m.storage_location && (
+                  <div className="media-grid-location" title={m.storage_location}>
+                    {m.storage_location}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         )}

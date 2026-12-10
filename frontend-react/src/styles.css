@@ -611,11 +611,23 @@ h2 { font-size: 16px; margin: 0 0 10px; }
 .profile-photo-fallback { width: 72px; height: 72px; font-size: 22px; }
 
 .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.media-grid-cell { position: relative; }
 .media-grid-item {
   width: 100%; height: 140px; object-fit: cover; border-radius: 12px; background: #000;
-  border: 1px solid var(--line); transition: transform .2s ease;
+  border: 1px solid var(--line); transition: transform .2s ease; display: block;
 }
 .media-grid-item:hover { transform: scale(1.03); }
+.media-grid-delete {
+  position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%;
+  border: none; background: rgba(16,29,53,.65); color: #fff; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; transition: background .15s ease, transform .15s ease;
+}
+.media-grid-delete:hover:not(:disabled) { background: var(--pink); transform: scale(1.08); }
+.media-grid-delete:disabled { opacity: .6; cursor: not-allowed; }
+.media-grid-location {
+  font-size: 9.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; font-family: 'SFMono-Regular', Consolas, monospace;
+}
 
 .experience-timeline { border-left: 2px solid var(--line); padding-left: 16px; }
 .experience-item { position: relative; padding-bottom: 18px; }

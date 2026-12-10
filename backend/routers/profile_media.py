@@ -1,4 +1,4 @@
-import os
+import logging
 import uuid
 from pathlib import Path
 
@@ -6,16 +6,16 @@ from backend import deps  # noqa: F401  (sets up sys.path to app/agent before th
 from backend.moderation import check_offensive
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from repositories.profile_media_repository import ProfileMediaRepository
+from services import media_storage
 
 router = APIRouter(prefix="/api/employees", tags=["profile-media"])
 feed_router = APIRouter(prefix="/api", tags=["profile-media"])
 _media = ProfileMediaRepository()
-
-MEDIA_DIR = Path(os.environ.get("CONNECT360_MEDIA_DIR", Path(__file__).resolve().parent.parent / "media_uploads"))
-MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+logger = logging.getLogger("connect360.profile_media")
 
 PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 VIDEO_TYPES = {"video/mp4", "video/webm", "video/quicktime"}
@@ -42,10 +42,15 @@ def _save_media(
 
     ext = Path(file.filename or "").suffix
     stored_name = f"{employee_id}-{media_type}-{uuid.uuid4().hex}{ext}"
-    (MEDIA_DIR / stored_name).write_bytes(data)
+    key = media_storage.save(employee_id, stored_name, data, file.content_type)
+    location = media_storage.location_hint(key)
+    logger.info("employee %s uploaded %s (%d bytes) -> %s", employee_id, media_type, len(data), location)
 
-    media_id = _media.add_media(employee_id, media_type, stored_name, file.filename, file.content_type, caption)
-    return {"id": media_id, "media_type": media_type, "caption": caption, "url": f"/api/media/{stored_name}"}
+    media_id = _media.add_media(employee_id, media_type, key, file.filename, file.content_type, caption)
+    return {
+        "id": media_id, "media_type": media_type, "caption": caption, "url": f"/api/media/{key}",
+        "storage_location": location,
+    }
 
 
 @router.post("/{employee_id}/photo")
@@ -61,7 +66,32 @@ def upload_video(employee_id: int, file: UploadFile = File(...), caption: str = 
 @router.get("/{employee_id}/media")
 def list_media(employee_id: int) -> dict:
     rows = _media.list_media(employee_id)
-    return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
+    return {
+        "media": [
+            {**row, "url": f"/api/media/{row['filename']}", "storage_location": media_storage.location_hint(row["filename"])}
+            for row in rows
+        ]
+    }
+
+
+@router.delete("/{employee_id}/media/{media_id}")
+def delete_media(employee_id: int, media_id: int) -> dict:
+    row = _media.get_media(media_id)
+    if not row or row["employee_id"] != employee_id:
+        raise HTTPException(404, "Media not found")
+    logger.info("employee %s deleting %s", employee_id, media_storage.location_hint(row["filename"]))
+    media_storage.delete(row["filename"])
+    _media.delete_media(media_id)
+    return {"deleted": media_id}
+
+
+@feed_router.get("/media/{key:path}")
+def get_media_object(key: str):
+    try:
+        data, content_type = media_storage.read(key)
+    except Exception:
+        raise HTTPException(404, "Media object not found")
+    return Response(content=data, media_type=content_type or "application/octet-stream")
 
 
 @feed_router.post("/media/{media_id}/like")

@@ -96,8 +96,8 @@ export function Opportunities({
 
   const allItems: Opportunity[] = [...data.mentors, ...data.communities, ...data.missions]
   const items = allItems.filter((o) => category === 'All' || o.type === category)
-  const explored = exploredKeys.size
-  const radarCleared = allItems.length > 0 && explored >= allItems.length
+  const exploredInView = items.filter((o) => exploredKeys.has(`${o.type}-${o.title}`)).length
+  const radarCleared = items.length > 0 && exploredInView >= items.length
 
   const act = async (o: Opportunity, key: string) => {
     setExploredKeys((prev) => new Set(prev).add(key))
@@ -135,14 +135,14 @@ export function Opportunities({
         <div>
           <h2 style={{ margin: '0 0 4px' }}>Scanning for you…</h2>
           <p className="muted" style={{ margin: '0 0 8px' }}>
-            {allItems.length === 0
+            {items.length === 0
               ? 'No open recommendations right now — check back soon.'
-              : `${explored} of ${allItems.length} opportunities explored${radarCleared ? ' · Radar cleared! 🏆' : ''}`}
+              : `${exploredInView} of ${items.length} ${category === 'All' ? 'opportunities' : TYPE_META[category].label.toLowerCase()} explored${radarCleared ? ' · Radar cleared! 🏆' : ''}`}
           </p>
           <div className="progress-track">
             <span
               className="progress-fill"
-              style={{ width: `${allItems.length ? Math.round((explored / allItems.length) * 100) : 0}%` }}
+              style={{ width: `${items.length ? Math.round((exploredInView / items.length) * 100) : 0}%` }}
             />
           </div>
           {tab === 'discover' && (

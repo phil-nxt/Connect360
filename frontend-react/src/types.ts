@@ -161,6 +161,7 @@ export interface MediaItem {
   liked_by_me?: boolean
   created_at: string
   url: string
+  storage_location?: string
 }
 
 export interface Achievement {

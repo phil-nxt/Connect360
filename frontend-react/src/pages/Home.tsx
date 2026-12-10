@@ -89,7 +89,8 @@ export function Home({ employee }: { employee: Employee }) {
     }
     setUploading(kind)
     try {
-      await api.upload(`/employees/${employee.id}/${kind}`, file, { caption })
+      const result = await api.upload<{ storage_location?: string }>(`/employees/${employee.id}/${kind}`, file, { caption })
+      if (result.storage_location) console.info(`Uploaded to: ${result.storage_location}`)
       setCaption('')
       await loadMedia()
     } catch (e) {
