@@ -6,6 +6,7 @@ import { Topbar } from './components/Topbar'
 import { CheckinDialog } from './components/CheckinDialog'
 import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { ChatWidget } from './components/ChatWidget'
 import { SceneryBackdrop, PetalField, Vignette, ChapterCard } from './components/Scenery'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
@@ -94,6 +95,7 @@ function Shell() {
         </main>
         {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
         <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
+        <ChatWidget page={page} employee={employee} onNavigate={setPage} />
       </div>
     </>
   )

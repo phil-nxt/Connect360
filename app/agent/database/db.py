@@ -112,6 +112,38 @@ def _migrate(conn: sqlite3.Connection) -> None:
     except sqlite3.OperationalError:
         pass  # column already exists
 
+    # Text-only posts need media_type='text' and a nullable filename — both require rebuilding
+    # the table on SQLite (CHECK constraints and NOT NULL can't be altered in place).
+    row = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'employee_media'"
+    ).fetchone()
+    if row and "'text'" not in row[0]:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute("ALTER TABLE employee_media RENAME TO employee_media_old")
+        conn.execute(
+            """
+            CREATE TABLE employee_media (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+                media_type TEXT NOT NULL CHECK (media_type IN ('photo','video','text')),
+                filename TEXT,
+                original_name TEXT,
+                content_type TEXT,
+                caption TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        conn.execute(
+            """
+            INSERT INTO employee_media (id, employee_id, media_type, filename, original_name, content_type, caption, created_at)
+            SELECT id, employee_id, media_type, filename, original_name, content_type, caption, created_at FROM employee_media_old
+            """
+        )
+        conn.execute("DROP TABLE employee_media_old")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_employee_media_employee ON employee_media(employee_id)")
+        conn.execute("PRAGMA foreign_keys = ON")
+
 
 if __name__ == "__main__":
     init_db(reset=True)

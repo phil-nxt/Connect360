@@ -56,8 +56,8 @@ CREATE INDEX IF NOT EXISTS idx_employee_experience_employee ON employee_experien
 CREATE TABLE IF NOT EXISTS employee_media (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
-    media_type TEXT NOT NULL CHECK (media_type IN ('photo','video')),
-    filename TEXT NOT NULL,
+    media_type TEXT NOT NULL CHECK (media_type IN ('photo','video','text')),
+    filename TEXT,
     original_name TEXT,
     content_type TEXT,
     caption TEXT,
