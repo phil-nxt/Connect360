@@ -86,8 +86,14 @@ export function ChatWidget({
 
   return (
     <>
-      <button className="chat-fab genki-fab" onClick={() => setOpen((o) => !o)} aria-label="Open Genki chat">
-        {open ? <span>✕</span> : <img src={GENKI_SVG} alt="" />}
+      <button className="genki-standing" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close Genki chat' : 'Open Genki chat'}>
+        <div className="genki-figure-3d">
+          <div className="genki-figure-3d-inner">
+            <img src={GENKI_SVG} alt="" />
+          </div>
+        </div>
+        <div className="genki-ground-shadow" />
+        {open && <span className="genki-standing-close" aria-hidden="true">✕</span>}
       </button>
 
       {open && (

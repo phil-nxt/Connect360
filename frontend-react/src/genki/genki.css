@@ -1,17 +1,48 @@
 /* Genki companion — reuses existing design tokens/keyframes from styles.css
    (c360-bounce, c360-pop, c360-fadein, --apple-ease, --radius-md, --shadow-sm/md)
-   plus a set of Genki-only keyframes below for a wider range of expressions. */
+   plus a set of Genki-only keyframes below for a wider range of expressions,
+   a faux-3D treatment (layered shadow + sheen + slight perspective tilt), and
+   a free-roaming walk across the screen. */
+
+/* ---- shared "standing figure" look, reused by the dock and the chat FAB ---- */
+.genki-figure-3d {
+  position: relative; perspective: 300px; width: 100%; height: 100%;
+}
+.genki-figure-3d-inner {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: rotateX(6deg); transition: transform .25s var(--apple-ease);
+}
+.genki-figure-3d img {
+  width: 100%; height: 100%; display: block;
+  filter:
+    drop-shadow(0 1px 1px rgba(0,0,0,.18))
+    drop-shadow(0 8px 10px rgba(10,18,32,.35));
+  transition: filter .3s ease;
+}
+/* glossy top-left highlight to fake a light source and read as rounder/3D */
+.genki-figure-3d-inner::before {
+  content: ''; position: absolute; inset: 6% 18% 55% 10%; border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 25%, rgba(255,255,255,.55), transparent 65%);
+  mix-blend-mode: soft-light; pointer-events: none;
+}
+.genki-figure-flip { width: 100%; height: 100%; transition: transform .2s ease; }
+.genki-figure-flip.facing-left { transform: scaleX(-1); }
+
+.genki-ground-shadow {
+  position: absolute; left: 50%; bottom: -5px; width: 56%; height: 10px; translate: -50% 0;
+  background: radial-gradient(ellipse at center, rgba(10,18,32,.4), transparent 72%);
+  filter: blur(.5px); transition: width .2s ease, opacity .2s ease;
+}
 
 .genki-dock {
-  position: fixed; left: 16px; bottom: 140px; z-index: 40; /* below modal(50)/panels(10000+) */
-  width: 64px; height: 64px; cursor: pointer; filter: drop-shadow(var(--shadow-sm));
-  transition: transform .2s var(--apple-ease);
+  position: fixed; bottom: 20px; z-index: 40; /* below modal(50)/panels(10000+) */
+  width: 64px; height: 76px; cursor: pointer;
+  transition: left linear;
 }
-.genki-dock-figure { position: relative; width: 100%; height: 100%; }
-.genki-dock img { width: 100%; height: 100%; display: block; transition: filter .3s ease; }
-.genki-dock:hover,
-.genki-dock:focus-visible { transform: scale(1.08) translateY(-2px); }
-.genki-dock:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 50%; }
+.genki-dock:hover .genki-figure-3d-inner,
+.genki-dock:focus-visible .genki-figure-3d-inner { transform: rotateX(6deg) scale(1.08) translateY(-2px); }
+.genki-dock:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 12px; }
+.genki-dock-figure { position: relative; width: 64px; height: 64px; }
 
 .genki-badge {
   position: absolute; top: -4px; right: -6px; font-size: 18px; line-height: 1;
@@ -20,7 +51,7 @@
 }
 @keyframes genki-badge-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 
-/* ---- per-state expressions (applied to .genki-dock-figure / img) ---- */
+/* ---- per-state expressions (applied to .genki-dock-figure) ---- */
 @keyframes genki-happy-bounce {
   0%, 100% { transform: translateY(0) rotate(0); }
   25% { transform: translateY(-10px) rotate(-6deg); }
@@ -52,32 +83,39 @@
   0%, 100% { transform: translateY(0); opacity: .75; }
   50% { transform: translateY(2px); opacity: .6; }
 }
-@keyframes genki-walk {
-  0% { transform: translateX(0) scaleX(1) translateY(0); }
-  12% { transform: translateX(48px) scaleX(1) translateY(-5px); }
-  25% { transform: translateX(96px) scaleX(1) translateY(0); }
-  48% { transform: translateX(96px) scaleX(-1) translateY(0); }
-  60% { transform: translateX(48px) scaleX(-1) translateY(-5px); }
-  73% { transform: translateX(0) scaleX(-1) translateY(0); }
-  100% { transform: translateX(0) scaleX(1) translateY(0); }
+/* walk cycle — a quick up/down step bob, feet-first look, paired with the shadow pulse below */
+@keyframes genki-walk-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  25% { transform: translateY(-7px) rotate(2deg); }
+  50% { transform: translateY(0) rotate(-2deg); }
+  75% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes genki-walk-shadow {
+  0%, 100% { width: 56%; opacity: .55; }
+  25% { width: 38%; opacity: .3; }
+  50% { width: 56%; opacity: .55; }
+  75% { width: 42%; opacity: .35; }
 }
 
 .genki-dock.state-happy .genki-dock-figure { animation: genki-happy-bounce .9s ease-in-out infinite; }
 .genki-dock.state-excited .genki-dock-figure { animation: c360-bounce .4s ease-in-out infinite; }
-.genki-dock.state-proud .genki-dock-figure { animation: c360-pop .5s var(--apple-ease) both; filter: drop-shadow(0 0 10px rgba(244,199,79,.7)); }
+.genki-dock.state-proud .genki-dock-figure { animation: c360-pop .5s var(--apple-ease) both; }
+.genki-dock.state-proud img { filter: drop-shadow(0 0 10px rgba(244,199,79,.7)); }
 .genki-dock.state-curious .genki-dock-figure { transform: rotate(-8deg); }
-.genki-dock.state-sad .genki-dock-figure { animation: genki-sad-droop 2.4s ease-in-out infinite; filter: saturate(.55) brightness(.92); }
+.genki-dock.state-sad .genki-dock-figure { animation: genki-sad-droop 2.4s ease-in-out infinite; }
+.genki-dock.state-sad img { filter: saturate(.55) brightness(.92); }
 .genki-dock.state-thinking .genki-dock-figure { animation: genki-sway 2s ease-in-out infinite; }
 .genki-dock.state-motivating .genki-dock-figure { animation: genki-happy-bounce 1.2s ease-in-out infinite; }
 .genki-dock.state-celebrating .genki-dock-figure { animation: genki-celebrate .8s var(--apple-ease); }
 .genki-dock.state-encouraging .genki-dock-figure { animation: genki-wingwave 1s ease-in-out 2; }
-.genki-dock.state-sleeping .genki-dock-figure { animation: genki-sleep-sink 3s ease-in-out infinite; filter: saturate(.7) brightness(.85); }
-.genki-dock.state-sleeping img { animation: none; }
+.genki-dock.state-sleeping .genki-dock-figure { animation: genki-sleep-sink 3s ease-in-out infinite; }
+.genki-dock.state-sleeping img { filter: saturate(.7) brightness(.85); animation: none; }
 
-.genki-dock.wandering { animation: genki-walk 6s ease-in-out; }
+.genki-dock.walking .genki-dock-figure { animation: genki-walk-bob .45s ease-in-out infinite; }
+.genki-dock.walking .genki-ground-shadow { animation: genki-walk-shadow .45s ease-in-out infinite; }
 
 .genki-dock-bubble {
-  position: absolute; left: 72px; bottom: 0; width: 180px; padding: 8px 12px;
+  position: absolute; left: 72px; bottom: 6px; width: 180px; padding: 8px 12px;
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md);
   box-shadow: var(--shadow-md); font-size: var(--text-sm); color: var(--ink);
   animation: c360-fadein .2s var(--apple-ease) both; cursor: default;
@@ -91,7 +129,7 @@
   font-size: var(--text-sm); color: var(--ink);
 }
 .genki-toast .genki-toast-figure { position: relative; flex: 0 0 auto; width: 36px; height: 36px; }
-.genki-toast img { width: 36px; height: 36px; flex: 0 0 auto; }
+.genki-toast img { width: 36px; height: 36px; flex: 0 0 auto; filter: drop-shadow(0 4px 5px rgba(10,18,32,.3)); }
 .genki-toast .genki-badge { font-size: 14px; top: -6px; right: -8px; }
 .genki-toast span { flex: 1; }
 .genki-toast-close {
@@ -106,19 +144,34 @@
 .genki-toast.state-encouraging .genki-toast-figure img { animation: genki-wingwave 1s ease-in-out 2; }
 
 .genki-modal-mascot-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; }
-.genki-modal-mascot { width: 96px; height: 96px; display: block; }
+.genki-modal-mascot { width: 96px; height: 96px; display: block; filter: drop-shadow(0 10px 14px rgba(10,18,32,.35)); }
 .genki-modal-mascot-wrap .genki-badge { font-size: 28px; top: -6px; right: -10px; }
 .genki-modal-mascot-wrap.state-celebrating .genki-modal-mascot { animation: genki-celebrate 1s var(--apple-ease) infinite; }
 .genki-modal-mascot-wrap.state-proud .genki-modal-mascot { animation: c360-pop .6s var(--apple-ease) both; filter: drop-shadow(0 0 14px rgba(244,199,79,.75)); }
 
+/* ---- Genki standing free of any chip/circle, used by the chat FAB ---- */
+.genki-standing {
+  position: fixed; bottom: 24px; right: 24px; z-index: 10001;
+  width: 72px; height: 88px; display: flex; align-items: flex-end; justify-content: center;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; cursor: pointer;
+}
+.genki-standing:hover .genki-figure-3d-inner { transform: rotateX(6deg) scale(1.06) translateY(-2px); }
+.genki-standing .genki-figure-3d { width: 68px; height: 68px; }
+.genki-standing-close {
+  position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--navy2); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3); animation: genki-badge-pop .25s var(--apple-ease) both;
+}
+
 @media (max-width: 780px) {
-  .genki-dock { left: auto; right: 16px; bottom: 88px; width: 44px; height: 44px; }
+  .genki-dock { right: 16px; bottom: 88px; left: auto !important; width: 44px; height: 54px; transition: none; }
+  .genki-dock-figure { width: 44px; height: 44px; }
+  .genki-dock.walking { animation: none; }
   .genki-dock-bubble { left: auto; right: 52px; width: 160px; }
   .genki-toast { top: 10px; right: 10px; left: 10px; max-width: none; }
-  .genki-dock.wandering { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .genki-dock, .genki-dock *, .genki-toast, .genki-toast *, .genki-modal-mascot-wrap * {
+  .genki-dock, .genki-dock *, .genki-toast, .genki-toast *, .genki-modal-mascot-wrap *, .genki-standing * {
     animation: none !important; transition: none !important;
   }
 }
