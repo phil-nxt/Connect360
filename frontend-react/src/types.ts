@@ -126,6 +126,26 @@ export interface MissionProgress {
   contributions: MissionContribution[]
 }
 
+export interface Experience {
+  id: number
+  employee_id: number
+  title: string
+  company: string
+  start_date: string
+  end_date: string | null
+  description: string
+  created_at: string
+}
+
+export interface MediaItem {
+  id: number
+  media_type: 'photo' | 'video'
+  filename: string
+  original_name: string | null
+  created_at: string
+  url: string
+}
+
 export interface Achievement {
   id: number
   code: string

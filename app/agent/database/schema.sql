@@ -32,6 +32,29 @@ CREATE TABLE IF NOT EXISTS employee_interests (
 );
 CREATE INDEX IF NOT EXISTS idx_employee_interests_employee ON employee_interests(employee_id);
 
+CREATE TABLE IF NOT EXISTS employee_experience (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    company TEXT NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    description TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_employee_experience_employee ON employee_experience(employee_id);
+
+CREATE TABLE IF NOT EXISTS employee_media (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    media_type TEXT NOT NULL CHECK (media_type IN ('photo','video')),
+    filename TEXT NOT NULL,
+    original_name TEXT,
+    content_type TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_employee_media_employee ON employee_media(employee_id);
+
 CREATE TABLE IF NOT EXISTS learning_goals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,

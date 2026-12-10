@@ -2,13 +2,28 @@
 // under the workshop proxy's /app/5173/ prefix, which nginx now preserves rather than strips.
 const BASE = `${import.meta.env.BASE_URL}api`
 
+async function toError(res: Response, method: string, path: string): Promise<Error> {
+  const detail = await res.json().then((body) => body?.detail, () => undefined)
+  return new Error(typeof detail === 'string' ? detail : `${method} ${path} failed: ${res.status}`)
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...init,
   })
   if (!res.ok) {
-    throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status}`)
+    throw await toError(res, init?.method ?? 'GET', path)
+  }
+  return res.json() as Promise<T>
+}
+
+async function upload<T>(path: string, file: File): Promise<T> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form })
+  if (!res.ok) {
+    throw await toError(res, 'POST', path)
   }
   return res.json() as Promise<T>
 }
@@ -19,4 +34,9 @@ export const api = {
     request<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined }),
   put: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
+  upload: <T>(path: string, file: File) => upload<T>(path, file),
 }
+
+// Backend returns media URLs rooted at /api/media/... — resolve them under the same
+// workshop proxy prefix as everything else instead of hardcoding an absolute path.
+export const mediaUrl = (url: string) => `${BASE}${url.replace(/^\/api/, '')}`
