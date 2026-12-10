@@ -28,6 +28,12 @@ const CLUB_ICON: Record<string, string> = {
   'Chess & Strategy Club': '♟️',
   'Movie Buffs Circle': '🎬',
   'Travel & Explorers Club': '✈️',
+  'Sustainability & Zero-Waste Champions': '♻️',
+  'Food Donation & Hunger Relief Drive': '🥫',
+  'Women Empowerment Network': '💪',
+  'Mental Health & Wellbeing Allies': '🧘',
+  'Digital Literacy for Seniors': '💻',
+  'Disaster Relief Response Team': '🚨',
 }
 
 interface Accent {

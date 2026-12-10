@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useEmployee } from '../context/EmployeeContext'
+import { GenkiInlineBubble } from '../genki/GenkiInlineBubble'
 
 export function Login() {
   const { employees, login, loginWithEmail, loading } = useEmployee()
@@ -30,6 +31,9 @@ export function Login() {
             <small style={{ color: 'var(--muted)' }}>BY DENTSU</small>
           </div>
         </div>
+
+        <GenkiInlineBubble />
+
         <h1 style={{ marginBottom: 4 }}>Sign in to Connect360</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           New here? Use your work email — if it's your first time, we'll ask a few quick questions

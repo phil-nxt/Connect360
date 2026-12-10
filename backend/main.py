@@ -19,6 +19,7 @@ from backend.routers import (
     narrate,
     play,
     profile_media,
+    serendipity,
 )
 
 app = FastAPI(title="Connect360 API")
@@ -47,7 +48,7 @@ def startup() -> None:
     init_db()
 
 
-for router in (auth, employees, connections, communities, missions, play, knowledge, insights, narrate, chat, profile_media):
+for router in (auth, employees, connections, communities, missions, play, knowledge, insights, narrate, chat, profile_media, serendipity):
     app.include_router(router.router)
 app.include_router(profile_media.feed_router)
 

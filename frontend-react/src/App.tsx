@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './styles.css'
 import { EmployeeProvider, useEmployee } from './context/EmployeeContext'
 import { Sidebar } from './components/Sidebar'
@@ -7,7 +7,13 @@ import { CheckinDialog } from './components/CheckinDialog'
 import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ChatWidget } from './components/ChatWidget'
-import { AskDgsWidget } from './components/AskDgsWidget'
+import { GenkiProvider, useGenki } from './genki/GenkiContext'
+import { GenkiDock } from './genki/GenkiDock'
+import { GenkiToast } from './genki/GenkiToast'
+import { GenkiCelebration } from './genki/GenkiCelebration'
+import { useIdleGenki } from './genki/useIdleGenki'
+import { checkReturnAndStamp } from './genki/lastSeen'
+import { GENKI_MESSAGES } from './genki/messages'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
@@ -28,6 +34,16 @@ function Shell() {
   const [page, setPage] = useState<PageKey>('home')
   const [showCheckin, setShowCheckin] = useState(false)
   const { employee, loading, isLoggedIn } = useEmployee()
+  const { react } = useGenki()
+  useIdleGenki()
+
+  useEffect(() => {
+    if (!employee || !employee.onboarding_completed) return
+    const kind = checkReturnAndStamp(employee.id)
+    if (kind === 'short') react(GENKI_MESSAGES.returningShort())
+    else if (kind === 'long') react(GENKI_MESSAGES.returningLong())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [employee?.id, employee?.onboarding_completed])
 
   if (loading) {
     return <div style={{ padding: 40 }}>Loading Connect360…</div>
@@ -86,7 +102,9 @@ function Shell() {
       {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
       <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
       <ChatWidget page={page} employee={employee} onNavigate={setPage} />
-      <AskDgsWidget />
+      <GenkiDock />
+      <GenkiToast />
+      <GenkiCelebration />
     </div>
   )
 }
@@ -94,7 +112,9 @@ function Shell() {
 export default function App() {
   return (
     <EmployeeProvider>
-      <Shell />
+      <GenkiProvider>
+        <Shell />
+      </GenkiProvider>
     </EmployeeProvider>
   )
 }

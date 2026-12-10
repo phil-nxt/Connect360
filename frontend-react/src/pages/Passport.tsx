@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { Employee, Passport as PassportType } from '../types'
 import { levelInfo, XpBar } from '../components/Widgets'
+import { useGenki } from '../genki/GenkiContext'
+import { GENKI_MESSAGES } from '../genki/messages'
 
 export function Passport({ employee }: { employee: Employee }) {
   const [passport, setPassport] = useState<PassportType | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [newStamps, setNewStamps] = useState<string[]>([])
   const [refreshing, setRefreshing] = useState(false)
+  const { react } = useGenki()
+  const lastTier = useRef<string | null>(null)
 
   const load = () => {
     setError(null)
@@ -19,6 +23,15 @@ export function Passport({ employee }: { employee: Employee }) {
 
   useEffect(load, [employee.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!passport) return
+    const tier = levelInfo(passport.xp).name
+    if (lastTier.current && lastTier.current !== tier) {
+      react(GENKI_MESSAGES.levelUp(tier))
+    }
+    lastTier.current = tier
+  }, [passport]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const refresh = async () => {
     setRefreshing(true)
     setNewStamps([])
@@ -27,9 +40,13 @@ export function Passport({ employee }: { employee: Employee }) {
         `/employees/${employee.id}/achievements/refresh`,
       )
       setNewStamps(result.newly_earned_stamps)
+      if (result.newly_earned_stamps.length > 0) {
+        react(GENKI_MESSAGES.stampEarned(result.newly_earned_stamps[0]))
+      }
       load()
     } catch (e) {
       setError((e as Error).message)
+      react(GENKI_MESSAGES.actionFailed())
     } finally {
       setRefreshing(false)
     }

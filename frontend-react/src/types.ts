@@ -146,6 +146,22 @@ export interface Experience {
   created_at: string
 }
 
+export interface SerendipityMatch {
+  id: number
+  employee_id: number
+  match_employee_id: number
+  week_key: string
+  score_percent: number
+  why: string[]
+  icebreakers: string[]
+  status: 'pending' | 'accepted' | 'snoozed' | 'skipped'
+  created_at: string
+  match_name: string
+  match_role_title: string
+  match_department: string
+  match_avatar_initials: string
+}
+
 export interface MediaItem {
   id: number
   employee_id?: number

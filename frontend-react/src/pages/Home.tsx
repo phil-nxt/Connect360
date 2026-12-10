@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, mediaUrl } from '../api'
 import type { Employee, MediaItem, Opportunity, Passport } from '../types'
 import { StatCard, XpBar, levelInfo } from '../components/Widgets'
+import { SerendipityCard } from '../components/SerendipityCard'
 import { useNarration } from '../useNarration'
 
 const TYPE_ICON: Record<Opportunity['type'], string> = { mentor: '🤝', community: '🌐', mission: '◈' }
@@ -261,6 +262,8 @@ export function Home({ employee }: { employee: Employee }) {
           </div>
         </div>
       )}
+
+      <SerendipityCard employee={employee} />
 
       <div className="profile-hero">
         <div className="profile-hero-top">

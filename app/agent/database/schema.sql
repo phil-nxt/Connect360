@@ -262,6 +262,20 @@ CREATE TABLE IF NOT EXISTS weekly_checkins (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS serendipity_matches (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    match_employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    week_key TEXT NOT NULL,
+    score_percent INTEGER NOT NULL,
+    why TEXT NOT NULL,
+    icebreakers TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','snoozed','skipped')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(employee_id, week_key)
+);
+CREATE INDEX IF NOT EXISTS idx_serendipity_employee ON serendipity_matches(employee_id);
+
 CREATE TABLE IF NOT EXISTS notifications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
