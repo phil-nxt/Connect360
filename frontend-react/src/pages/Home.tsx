@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { Employee, Opportunity, Passport } from '../types'
-import { StatCard } from '../components/Widgets'
+import { StatCard, XpBar, levelInfo } from '../components/Widgets'
 import { useNarration } from '../useNarration'
+
+const TYPE_ICON: Record<Opportunity['type'], string> = { mentor: '🤝', community: '🌐', mission: '◈' }
+const TYPE_LABEL: Record<Opportunity['type'], string> = { mentor: 'Mentor match', community: 'Community', mission: 'Mission' }
 
 export function Home({ employee }: { employee: Employee }) {
   const [connections, setConnections] = useState<number | null>(null)
   const [passport, setPassport] = useState<Passport | null>(null)
   const [opportunities, setOpportunities] = useState<Opportunity[]>([])
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
@@ -35,15 +39,40 @@ export function Home({ employee }: { employee: Employee }) {
     fallback,
   )
 
+  const level = levelInfo(passport?.xp ?? 0)
+
+  const shareStats = async () => {
+    const text = `I'm ${level.icon} ${level.name} on Connect360 — ${connections ?? 0} connections, ${passport?.xp ?? 0} XP, ${passport?.earned.length ?? 0} stamps earned. ${level.sub}`
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // clipboard permission denied — still show the summary was ready, nothing to recover
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+
   return (
-    <div>
-      <div className="banner">
-        <div className="eyebrow" style={{ color: '#ddd6f7' }}>Welcome back</div>
-        <h1 style={{ color: '#fff' }}>Hi {employee.name.split(' ')[0]}, here's your week at a glance</h1>
-        <p>{narrated}</p>
+    <div className="home-page">
+      <div className="profile-hero">
+        <div className="profile-hero-top">
+          <div className="avatar profile-hero-avatar">{employee.avatar_initials}</div>
+          <div className="profile-hero-id">
+            <div className="profile-hero-name">{employee.name}</div>
+            <div className="profile-hero-handle">@{employee.name.toLowerCase().replace(/\s+/g, '.')} · {employee.role_title}</div>
+            <span className="tag gold profile-hero-level">{level.icon} {level.name}</span>
+          </div>
+          <button className="btn btn-primary btn-arcade profile-hero-share" onClick={shareStats}>
+            {copied ? '✓ Copied!' : '🔗 Share my stats'}
+          </button>
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <XpBar xp={passport?.xp ?? 0} target={level.target} label={`${level.sub} · ${passport?.xp ?? 0} XP`} />
+        </div>
+        <p className="profile-hero-narration">{narrated}</p>
       </div>
 
-      <div className="grid grid-3">
+      <div className="grid grid-3 home-stats">
         <StatCard num={connections ?? '—'} label="Active connections" icon="🤝" />
         <StatCard num={passport?.xp ?? '—'} label="Impact XP" icon="✧" />
         <StatCard num={passport?.earned.length ?? '—'} label="Stamps earned" icon="🏆" />
@@ -53,9 +82,15 @@ export function Home({ employee }: { employee: Employee }) {
         <h2>Recommended for you</h2>
         {opportunities.length === 0 && <p className="muted">No open recommendations right now — check back soon.</p>}
         {opportunities.map((o, i) => (
-          <div key={i} style={{ marginBottom: 12 }}>
-            <div style={{ fontWeight: 700 }}>{o.title}</div>
-            <div className="reason">{o.why.join(' · ')}</div>
+          <div key={i} className="feed-item">
+            <div className="feed-item-icon">{TYPE_ICON[o.type]}</div>
+            <div style={{ flex: 1 }}>
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <div style={{ fontWeight: 700 }}>{o.title}</div>
+                <span className="tag">{TYPE_LABEL[o.type]}</span>
+              </div>
+              <div className="reason">{o.why.join(' · ')}</div>
+            </div>
           </div>
         ))}
       </div>
