@@ -1,5 +1,6 @@
 import { AgentCoreApplication, type AgentCoreApplicationProps } from '@aws/agentcore-cdk';
-import { Stack, type StackProps } from 'aws-cdk-lib';
+import { RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import * as s3 from 'aws-cdk-lib/aws-s3';
 import { Construct } from 'constructs';
 
 export interface AgentCoreStackProps extends StackProps {
@@ -19,14 +20,18 @@ export class AgentCoreStack extends Stack {
     super(scope, id, props);
     this.application = new AgentCoreApplication(this, 'Application', props.application);
 
-    // Example: give a runtime a DynamoDB table.
-    //
-    // import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
-    // const orders = new dynamodb.Table(this, 'Orders', {
-    //   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
-    // });
-    // const checkout = this.application.runtime('checkout'); // or .harness('support')
-    // checkout.grantReadWrite(orders);
-    // checkout.addEnvironmentVariable('ORDERS_TABLE', orders.tableName);
+    // Workshop demo bucket: holds connect360.db so live writes (connections, mission
+    // contributions, quiz attempts, etc.) survive Runtime cold starts/restarts instead of
+    // resetting to the CodeZip's seeded snapshot. Demo-only removal policy — destroy the
+    // bucket and its one object along with the stack.
+    const dataBucket = new s3.Bucket(this, 'DataBucket', {
+      removalPolicy: RemovalPolicy.DESTROY,
+      autoDeleteObjects: true,
+    });
+    const agent = this.application.runtime('agent');
+    agent.grantReadWrite(dataBucket);
+    agent.addEnvironmentVariable('CONNECT360_S3_BUCKET', dataBucket.bucketName);
+    // The CodeZip's code directory is read-only at runtime — only /tmp is writable.
+    agent.addEnvironmentVariable('CONNECT360_DB_PATH', '/tmp/connect360.db');
   }
 }
