@@ -16,7 +16,7 @@ output "profile_media_bucket_name" {
 
 output "web_url" {
   description = "The one public domain that opens straight to the app for anyone"
-  value       = "https://${aws_apprunner_service.web.service_url}"
+  value       = aws_lambda_function_url.web.function_url
 }
 
 output "ecr_repository_url" {

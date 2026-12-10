@@ -1,0 +1,24 @@
+# Lambda Function URL build — used instead of Dockerfile/App Runner because this workshop
+# environment's IAM role has no apprunner:CreateService permission, while Lambda is on the
+# workshop's approved-services list. Same app, same combined FastAPI+SPA image, different
+# entrypoint (backend/lambda_handler.py's Mangum adapter instead of uvicorn).
+
+FROM node:22-slim AS frontend-build
+WORKDIR /src/frontend-react
+COPY frontend-react/package.json frontend-react/package-lock.json ./
+RUN npm ci
+COPY frontend-react/ ./
+RUN npm run build -- --base=/
+
+FROM public.ecr.aws/lambda/python:3.12 AS runtime
+ENV CONNECT360_DB_PATH=/tmp/connect360.db
+
+RUN pip install --no-cache-dir \
+    "fastapi>=0.115" "mangum>=0.17" "boto3>=1.34" "pydantic>=2.8" \
+    "python-multipart>=0.0.9" "httpx>=0.27"
+
+COPY backend/ ${LAMBDA_TASK_ROOT}/backend/
+COPY app/agent/ ${LAMBDA_TASK_ROOT}/app/agent/
+COPY --from=frontend-build /src/frontend-react/dist ${LAMBDA_TASK_ROOT}/frontend-react/dist
+
+CMD ["backend.lambda_handler.handler"]

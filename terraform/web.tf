@@ -89,45 +89,10 @@ resource "aws_iam_role_policy" "apprunner_instance" {
   policy = data.aws_iam_policy_document.apprunner_instance_permissions.json
 }
 
-resource "aws_apprunner_service" "web" {
-  service_name = "${var.project_name}-${var.target_name}-web"
-
-  source_configuration {
-    auto_deployments_enabled = true
-
-    authentication_configuration {
-      access_role_arn = aws_iam_role.apprunner_access.arn
-    }
-
-    image_repository {
-      image_identifier      = "${aws_ecr_repository.web.repository_url}:latest"
-      image_repository_type = "ECR"
-
-      image_configuration {
-        port = "8000"
-
-        runtime_environment_variables = {
-          AWS_REGION = local.region
-          # Code dir is writable on App Runner, unlike AgentCore Runtime — /tmp isn't
-          # required, but used anyway to keep both deploy targets' behavior identical.
-          CONNECT360_DB_PATH      = "/tmp/connect360.db"
-          CONNECT360_S3_BUCKET    = data.aws_s3_bucket.agent_data.id
-          CONNECT360_MEDIA_BUCKET = aws_s3_bucket.profile_media.id
-        }
-      }
-    }
-  }
-
-  instance_configuration {
-    instance_role_arn = aws_iam_role.apprunner_instance.arn
-    cpu               = "1024"
-    memory            = "2048"
-  }
-
-  health_check_configuration {
-    protocol = "HTTP"
-    path     = "/api/health"
-  }
-
-  depends_on = [aws_iam_role_policy_attachment.apprunner_access_ecr, aws_iam_role_policy.apprunner_instance]
-}
+# aws_apprunner_service.web was attempted here and reverted: this workshop environment's IAM
+# role has no apprunner:CreateService permission (AccessDeniedException on apply), and App
+# Runner was never on the workshop's approved-services list to begin with. See lambda.tf for
+# the actual deployed path — same image built from Dockerfile.lambda, served via a Lambda
+# Function URL instead, since Lambda *is* on the approved list. The access/instance roles
+# above were already applied before hitting that error; left in place since they're harmless
+# and cost nothing idle, but nothing references them now.

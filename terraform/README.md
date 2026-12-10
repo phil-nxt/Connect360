@@ -47,6 +47,34 @@ decide one of:
 3. **Keep this as documentation only** and continue deploying with `agentcore deploy` — that's
    the state this repo is in today.
 
+## The web app (backend + frontend): actually deployed, not just documented
+
+Unlike the agent-runtime resources above, `lambda.tf` + the ECR/role resources in `web.tf`
+**are live** — this part was applied for real, not just planned. It serves the combined
+FastAPI backend + React SPA (`../Dockerfile.lambda`) behind a public Lambda Function URL, so
+there's one URL anyone can open straight to the app, reusing its existing Login page/auth
+logic as-is.
+
+| Resource | Terraform resource | What it's for |
+|---|---|---|
+| ECR repo | `aws_ecr_repository.web` | Holds both the App Runner-oriented image (`:latest`, unused — see below) and the Lambda image (`:lambda`, live) |
+| Lambda function | `aws_lambda_function.web` | Runs `backend/lambda_handler.py`'s Mangum adapter over the same FastAPI app `uvicorn` runs locally |
+| Lambda execution role | `aws_iam_role.web_lambda` | CloudWatch Logs (`AWSLambdaBasicExecutionRole`) + the same S3/Bedrock policy document as the App Runner attempt |
+| Function URL | `aws_lambda_function_url.web` + `aws_lambda_permission.web_public_url` | `authorization_type = "NONE"` — public, no IAM SigV4 needed to open it |
+
+**Why Lambda instead of App Runner**, even though App Runner is the more natural fit for a
+long-running combined backend+frontend: this workshop environment's IAM role has no
+`apprunner:CreateService` permission (confirmed via a real `AccessDeniedException` on
+`terraform apply`), and App Runner was never on the workshop's approved-services list to begin
+with (Bedrock/AgentCore/Lambda/S3/DynamoDB/SQLite only). `aws_apprunner_service.web` is still
+defined in `web.tf` as a comment documenting the attempt; its access/instance IAM roles were
+already created before the error surfaced and were left in place (harmless, no cost idle).
+
+Get the live URL anytime with:
+```bash
+terraform output web_url
+```
+
 ## Known gaps vs. the CDK deploy
 
 - CDK's `agentcore deploy` also builds and manages `agentcore/.cli/deployed-state.json`
