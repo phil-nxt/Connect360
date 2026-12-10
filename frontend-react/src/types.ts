@@ -102,6 +102,30 @@ export interface Mission {
   status: string
 }
 
+export interface MissionMember {
+  employee_id: number
+  role: string
+  name: string
+  location: string
+  work_mode: string
+}
+
+export interface MissionContribution {
+  id: number
+  mission_id: number
+  employee_id: number
+  title: string
+  description: string
+  status: string
+}
+
+export interface MissionProgress {
+  mission: Mission
+  progress: number
+  members: MissionMember[]
+  contributions: MissionContribution[]
+}
+
 export interface Achievement {
   id: number
   code: string
