@@ -109,7 +109,7 @@ export function Growth({ employee }: { employee: Employee }) {
 
       <div className="grid grid-2">
         <div className="card">
-          <h2>Your first 90 days at Connect360</h2>
+          <h2>Your first 90 days at KONNEKT</h2>
           {JOURNEY.map((j) => (
             <div key={j.step} className="journey-row">
               <span className="journey-dot">{j.step}</span>

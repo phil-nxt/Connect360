@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { ChatMessage, Employee } from '../types'
 import { NAV_PAGES, type PageKey } from '../nav'
+import { GENKI_SVG } from '../genki/messages'
 
 const SUGGESTIONS: Record<PageKey, string[]> = {
   home: ['What should I focus on this week?', 'How many Impact XP do I have?'],
@@ -71,7 +72,7 @@ export function ChatWidget({
         const next = [...prev]
         next[next.length - 1] = {
           role: 'assistant',
-          text: "I couldn't reach the Connect360 assistant just now. Please try again shortly.",
+          text: "I couldn't reach Genki just now. Please try again shortly.",
         }
         return next
       })
@@ -85,16 +86,19 @@ export function ChatWidget({
 
   return (
     <>
-      <button className="chat-fab" onClick={() => setOpen((o) => !o)} aria-label="Open Connect360 assistant">
-        {open ? '✕' : '💬'}
+      <button className="chat-fab genki-fab" onClick={() => setOpen((o) => !o)} aria-label="Open Genki chat">
+        {open ? <span>✕</span> : <img src={GENKI_SVG} alt="" />}
       </button>
 
       {open && (
         <div className="chat-panel">
           <div className="chat-panel-header">
-            <div>
-              <b>Connect360 Assistant</b>
-              <div className="muted" style={{ fontSize: 11 }}>Currently on: {pageTitle}</div>
+            <div className="row" style={{ gap: 8 }}>
+              <img src={GENKI_SVG} alt="" className="genki-chat-avatar" />
+              <div>
+                <b>Genki</b>
+                <div className="muted" style={{ fontSize: 11 }}>Currently on: {pageTitle}</div>
+              </div>
             </div>
             <button className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => setOpen(false)}>
               ✕
@@ -104,8 +108,9 @@ export function ChatWidget({
           <div className="chat-panel-body" ref={scrollRef}>
             {messages.length === 0 && (
               <div className="reason">
-                Ask me anything about connections, missions, your Impact XP, communities, Ask DGS
-                policies, or engagement insights — I'll pull real answers from Connect360's own data.
+                Hi, I'm Genki 🐣 — ask me anything about connections, missions, your Impact XP,
+                communities, Ask DGS policies, or engagement insights. I'll pull real answers from
+                KONNEKT's own data.
               </div>
             )}
             {messages.map((m, i) => (
@@ -127,7 +132,7 @@ export function ChatWidget({
 
           <div className="chat-panel-input row">
             <input
-              placeholder="Ask about this page, or anything in Connect360…"
+              placeholder="Ask about this page, or anything in KONNEKT…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send(input)}

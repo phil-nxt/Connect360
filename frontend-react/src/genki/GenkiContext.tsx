@@ -2,8 +2,8 @@ import { createContext, useContext, useRef, useState, type ReactNode } from 'rea
 import type { GenkiMessage } from './messages'
 
 export type GenkiState =
-  | 'idle' | 'happy' | 'excited' | 'proud' | 'curious'
-  | 'thinking' | 'sleeping' | 'motivating' | 'celebrating' | 'encouraging'
+  | 'idle' | 'happy' | 'excited' | 'proud' | 'curious' | 'sad'
+  | 'thinking' | 'sleeping' | 'motivating' | 'celebrating' | 'encouraging' | 'walking'
 
 interface GenkiContextValue {
   state: GenkiState

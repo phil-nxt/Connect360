@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="card">
         <h2>This tab hit a problem</h2>
         <p className="muted">
-          {this.props.label ?? 'This page'} couldn't render — the rest of Connect360 is unaffected. Open the
+          {this.props.label ?? 'This page'} couldn't render — the rest of KONNEKT is unaffected. Open the
           browser console for details, and try again below.
         </p>
         <p className="reason">{this.state.error.message}</p>

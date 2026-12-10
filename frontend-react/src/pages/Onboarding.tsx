@@ -198,9 +198,9 @@ export function Onboarding({ employee }: { employee: Employee }) {
     <div className="login-screen">
       <div className="login-card" style={{ width: 520 }}>
         <div className="brand" style={{ padding: 0, marginBottom: 14 }}>
-          <div className="brandmark">D</div>
+          <div className="brandmark">K</div>
           <div>
-            <b style={{ color: 'var(--ink)' }}>Welcome to Connect360</b>
+            <b style={{ color: 'var(--ink)' }}>Welcome to KONNEKT</b>
             <small style={{ color: 'var(--muted)' }}>LET'S BUILD YOUR PROFILE</small>
           </div>
         </div>

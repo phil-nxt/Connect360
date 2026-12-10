@@ -4,6 +4,23 @@ import type { GenkiState } from './GenkiContext'
  *  every <img> must resolve it through BASE_URL like api.ts does for fetches. */
 export const GENKI_SVG = `${import.meta.env.BASE_URL}genki.svg`
 
+/** Tiny emoji badge layered on the dock/toast/modal per state — cheap way to vary
+ *  expression without new art, since the SVG itself only has one pose. */
+export const GENKI_STATE_EMOJI: Record<GenkiState, string | null> = {
+  idle: null,
+  happy: '😊',
+  excited: '✨',
+  proud: '🏆',
+  curious: '🤔',
+  sad: '😢',
+  thinking: '💭',
+  sleeping: '💤',
+  motivating: '💪',
+  celebrating: '🎉',
+  encouraging: '🙌',
+  walking: null,
+}
+
 export interface GenkiMessage {
   state: GenkiState
   text: string
@@ -84,7 +101,7 @@ export const GENKI_MESSAGES = {
     text: `${streak} days of curiosity. Keep going!`,
   }),
   actionFailed: (): GenkiMessage => ({
-    state: 'thinking',
+    state: 'sad',
     surface: 'toast',
     text: "Hmm, that didn't go through — want to try again?",
   }),

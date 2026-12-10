@@ -29,70 +29,62 @@ export function Topbar({
   }, [menuOpen])
 
   return (
-    <>
-      <div className="topbar">
-        <div className="breadcrumb">
-          Employee experience / <b>{title}</b>
-        </div>
-        <div className="row" style={{ alignItems: 'center' }}>
-          <button className="btn btn-secondary" onClick={onCheckin}>
-            Log hours · Weekly check-in
-          </button>
-          <div ref={menuRef} style={{ position: 'relative' }}>
-            <div
-              className="avatar"
-              style={{ cursor: 'pointer' }}
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              {employee.avatar_initials}
-            </div>
-            {menuOpen && (
-              <div
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 'calc(100% + 8px)',
-                  minWidth: 220,
-                  background: '#fff',
-                  border: '1px solid var(--line)',
-                  borderRadius: 10,
-                  boxShadow: '0 8px 24px rgba(16,29,53,.12)',
-                  padding: 10,
-                  zIndex: 20,
-                }}
-              >
-                <div style={{ padding: '4px 8px 10px', borderBottom: '1px solid var(--line)' }}>
-                  <div style={{ fontWeight: 700 }}>{employee.name}</div>
-                  <div className="muted" style={{ fontSize: 12.5, wordBreak: 'break-all' }}>
-                    {employee.email}
-                  </div>
-                </div>
-                <button
-                  className="btn btn-ghost"
-                  style={{ width: '100%', marginTop: 8, justifyContent: 'center' }}
-                  onClick={() => {
-                    setMenuOpen(false)
-                    onNavigate('profile')
-                  }}
-                >
-                  ⚙ My Profile & Privacy
-                </button>
-                <button
-                  className="btn btn-ghost"
-                  style={{ width: '100%', marginTop: 6, justifyContent: 'center' }}
-                  onClick={() => {
-                    setMenuOpen(false)
-                    logout()
-                  }}
-                >
-                  Log out
-                </button>
-              </div>
-            )}
-          </div>
+    <div className="appbar">
+      <div className="appbar-brand">
+        <span className="appbar-logo">K</span>
+        <div className="appbar-title">
+          <b>KONNEKT</b>
+          <small>{title}</small>
         </div>
       </div>
-      <hr className="divider" />
-    </>
+      <div className="row" style={{ alignItems: 'center' }}>
+        <button className="btn btn-secondary" onClick={onCheckin}>
+          Log hours · Weekly check-in
+        </button>
+        <div ref={menuRef} style={{ position: 'relative' }}>
+          <div
+            className="avatar"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {employee.avatar_initials}
+          </div>
+          {menuOpen && (
+            <div className="appbar-menu">
+              <div className="appbar-menu-header">
+                <div style={{ fontWeight: 700 }}>{employee.name}</div>
+                <div className="muted" style={{ fontSize: 12.5, wordBreak: 'break-all' }}>
+                  {employee.email}
+                </div>
+                <div className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>
+                  {employee.user_role} · {employee.department} · {employee.location}
+                </div>
+              </div>
+              <button
+                className="btn btn-ghost"
+                style={{ width: '100%', marginTop: 8, justifyContent: 'center' }}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onNavigate('profile')
+                }}
+              >
+                ⚙ My Profile & Privacy
+              </button>
+              <button
+                className="btn btn-ghost"
+                style={{ width: '100%', marginTop: 6, justifyContent: 'center' }}
+                onClick={() => {
+                  setMenuOpen(false)
+                  logout()
+                }}
+              >
+                ⇥ Log out / Switch account
+              </button>
+              <div className="appbar-menu-footnote">Workshop demo only — not production authentication.</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }

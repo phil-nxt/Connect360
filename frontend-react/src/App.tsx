@@ -46,7 +46,7 @@ function Shell() {
   }, [employee?.id, employee?.onboarding_completed])
 
   if (loading) {
-    return <div style={{ padding: 40 }}>Loading Connect360…</div>
+    return <div style={{ padding: 40 }}>Loading KONNEKT…</div>
   }
 
   if (!isLoggedIn || !employee) {
@@ -89,23 +89,25 @@ function Shell() {
   const pageTitle = NAV_PAGES.find((p) => p.key === page)?.title ?? ''
 
   return (
-    <div className="app-shell">
-      <Sidebar page={page} onNavigate={setPage} />
-      <main className="main">
-        <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} onNavigate={setPage} />
-        <div className="page-stage" key={page}>
-          <ErrorBoundary label={pageTitle}>
-            {renderPage()}
-          </ErrorBoundary>
-        </div>
-      </main>
+    <>
+      <div className="app-shell">
+        <Sidebar page={page} onNavigate={setPage} />
+        <main className="main">
+          <Topbar page={page} employee={employee} onCheckin={() => setShowCheckin(true)} onNavigate={setPage} />
+          <div className="page-stage" key={page}>
+            <ErrorBoundary label={pageTitle}>
+              {renderPage()}
+            </ErrorBoundary>
+          </div>
+        </main>
+      </div>
       {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
       <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
       <ChatWidget page={page} employee={employee} onNavigate={setPage} />
       <GenkiDock />
       <GenkiToast />
       <GenkiCelebration />
-    </div>
+    </>
   )
 }
 

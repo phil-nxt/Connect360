@@ -14,3 +14,20 @@ export const NAV_PAGES = [
 ] as const
 
 export type PageKey = (typeof NAV_PAGES)[number]['key']
+
+// Top-level app sections — each groups a few related pages behind one icon-rail entry so the
+// rail stays short, like a desktop app's activity bar rather than a long dashboard menu.
+export const NAV_GROUPS = [
+  { key: 'home', icon: '⌂', label: 'Home', pages: ['home'] },
+  { key: 'connect', icon: '◎', label: 'Connect', pages: ['people', 'requests'] },
+  { key: 'community', icon: '🎉', label: 'Community', pages: ['clubs', 'missions'] },
+  { key: 'grow', icon: '🌱', label: 'Grow', pages: ['opportunities', 'growth'] },
+  { key: 'rewards', icon: '🏆', label: 'Rewards', pages: ['passport', 'play'] },
+  { key: 'insights', icon: '▥', label: 'Insights', pages: ['insights'] },
+] as const satisfies readonly { key: string; icon: string; label: string; pages: readonly PageKey[] }[]
+
+export type GroupKey = (typeof NAV_GROUPS)[number]['key']
+
+export function groupForPage(page: PageKey): (typeof NAV_GROUPS)[number] | undefined {
+  return NAV_GROUPS.find((g) => (g.pages as readonly PageKey[]).includes(page))
+}

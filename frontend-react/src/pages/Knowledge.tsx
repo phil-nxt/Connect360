@@ -23,7 +23,7 @@ const SUGGESTIONS = [
 ]
 
 const CATEGORIES = [
-  { icon: '📚', title: 'Learning & growth', blurb: 'Connect360 learning paths, mentoring, skills and career pathways.' },
+  { icon: '📚', title: 'Learning & growth', blurb: 'KONNEKT learning paths, mentoring, skills and career pathways.' },
   { icon: '🏢', title: 'Ways of working', blurb: 'Hybrid arrangements, office access and collaboration norms.' },
   { icon: '🧭', title: 'People support', blurb: 'Onboarding, benefits, wellbeing and where to get help.' },
 ]
@@ -93,7 +93,7 @@ export function Knowledge() {
         )}
 
         <p className="muted" style={{ fontSize: 11, marginTop: 12 }}>
-          Answers come only from approved, versioned Connect360 knowledge sources with citations,
+          Answers come only from approved, versioned KONNEKT knowledge sources with citations,
           effective dates and an escalation path to the policy owner. Nothing here is invented.
         </p>
       </div>

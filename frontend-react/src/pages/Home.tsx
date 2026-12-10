@@ -71,7 +71,7 @@ export function Home({ employee }: { employee: Employee }) {
   const level = levelInfo(passport?.xp ?? 0)
 
   const shareStats = async () => {
-    const text = `I'm ${level.icon} ${level.name} on Connect360 — ${connections ?? 0} connections, ${passport?.xp ?? 0} XP, ${passport?.earned.length ?? 0} stamps earned. ${level.sub}`
+    const text = `I'm ${level.icon} ${level.name} on KONNEKT — ${connections ?? 0} connections, ${passport?.xp ?? 0} XP, ${passport?.earned.length ?? 0} stamps earned. ${level.sub}`
     try {
       await navigator.clipboard.writeText(text)
     } catch {

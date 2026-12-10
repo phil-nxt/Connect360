@@ -25,16 +25,16 @@ export function Login() {
     <div className="login-screen">
       <div className="login-card">
         <div className="brand" style={{ padding: 0, marginBottom: 18 }}>
-          <div className="brandmark">D</div>
+          <div className="brandmark">K</div>
           <div>
-            <b style={{ color: 'var(--ink)' }}>Connect360</b>
+            <b style={{ color: 'var(--ink)' }}>KONNEKT</b>
             <small style={{ color: 'var(--muted)' }}>BY DENTSU</small>
           </div>
         </div>
 
         <GenkiInlineBubble />
 
-        <h1 style={{ marginBottom: 4 }}>Sign in to Connect360</h1>
+        <h1 style={{ marginBottom: 4 }}>Sign in to KONNEKT</h1>
         <p className="muted" style={{ marginTop: 0 }}>
           New here? Use your work email — if it's your first time, we'll ask a few quick questions
           to build your profile and start matching you with colleagues.
