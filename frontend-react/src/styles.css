@@ -1,17 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap');
 
 :root {
-  --navy: #16233f;
-  --navy2: #223a63;
-  --pink: #e8aebc;
-  --violet: #4a5f8a;
-  --aqua: #cdd9ef;
-  --lime: #9fb6d9;
-  --gold: #c9a24b;
-  --muted: #5c6b85;
-  --line: #dde4f0;
-  --bg: #f3f5fa;
-  --ink: #1b2436;
+  --navy: #304954;
+  --navy2: #23363f;
+  --pink: #ce3515;
+  --violet: #8c2410;
+  --aqua: #c8baaa;
+  --lime: #e4dace;
+  --gold: #a9875f;
+  --muted: #5c7480;
+  --line: #e8e1d8;
+  --bg: #f7f3ee;
+  --ink: #23323a;
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +22,7 @@ body {
 }
 
 @keyframes c360-fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes c360-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,75,.55); } 50% { box-shadow: 0 0 0 12px rgba(201,162,75,0); } }
+@keyframes c360-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(206,53,21,.5); } 50% { box-shadow: 0 0 0 12px rgba(206,53,21,0); } }
 @keyframes c360-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes c360-gradient-shift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 @keyframes c360-pop { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
@@ -35,28 +35,13 @@ body {
 .scenery-backdrop svg { position: absolute; bottom: 0; left: 50%; width: max(140%, 1400px); transform: translateX(-50%); }
 .scenery-backdrop::after {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 120%, rgba(243,245,250,0) 0%, rgba(243,245,250,.6) 55%, rgba(243,245,250,.94) 80%),
-    radial-gradient(circle at 50% 0%, rgba(22,35,63,.14), transparent 60%);
+  background: radial-gradient(ellipse at 50% 120%, rgba(247,243,238,0) 0%, rgba(247,243,238,.6) 55%, rgba(247,243,238,.94) 80%),
+    radial-gradient(circle at 50% 0%, rgba(35,50,58,.16), transparent 60%);
 }
 .grain-vignette {
   position: fixed; inset: 0; z-index: 9998; pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(22,35,63,.1) 100%);
+  background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(35,50,58,.12) 100%);
   mix-blend-mode: multiply;
-}
-
-.petal-field { position: fixed; inset: 0; z-index: 9990; pointer-events: none; overflow: hidden; }
-.petal {
-  position: absolute; top: -40px; font-size: 16px; opacity: .6; will-change: transform;
-  animation-name: petal-fall, petal-sway; animation-timing-function: linear, ease-in-out;
-  animation-iteration-count: infinite, infinite; filter: drop-shadow(0 2px 2px rgba(22,35,63,.12));
-}
-@keyframes petal-fall {
-  0% { transform: translateY(-5vh) rotate(0deg); }
-  100% { transform: translateY(105vh) rotate(360deg); }
-}
-@keyframes petal-sway {
-  0%, 100% { margin-left: 0px; }
-  50% { margin-left: 36px; }
 }
 
 /* Lantern glow used behind the SVG string-lights and as a subtle accent motif */
@@ -71,12 +56,12 @@ body {
 .season-toast {
   position: fixed; top: 18px; right: 18px; z-index: 40; pointer-events: none;
   display: flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: 999px;
-  background: rgba(22,35,63,.92); color: #f3f5fa; box-shadow: 0 10px 26px rgba(22,35,63,.28);
+  background: rgba(35,50,58,.94); color: #f7f3ee; box-shadow: 0 10px 26px rgba(35,50,58,.32);
   animation: season-toast-in .4s ease both, season-toast-out .4s ease 2.1s forwards;
 }
 .season-toast-icon { font-size: 15px; }
 .season-toast-title {
-  font-family: 'Shippori Mincho', serif; font-size: 13.5px; letter-spacing: .3px; color: #f3f5fa;
+  font-family: 'Shippori Mincho', serif; font-size: 13.5px; letter-spacing: .3px; color: #f7f3ee;
 }
 @keyframes season-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes season-toast-out { from { opacity: 1; } to { opacity: 0; } }

@@ -13,6 +13,7 @@ const SUGGESTIONS: Record<PageKey, string[]> = {
   passport: ['How do I earn the next stamp?', 'What is Impact XP used for?'],
   play: ['How do I earn the Curious Mind stamp?', 'How many XP is a quiz question worth?'],
   growth: ['How do I request a mentoring session?', 'Who are the available managers?'],
+  knowledge: ['What is the hybrid work policy?', 'How do I claim expenses?'],
   insights: ['What do these engagement metrics mean?', 'Is this data about me personally?'],
   profile: ['How do I control what is discoverable about me?', 'How do I update my skills?'],
 }

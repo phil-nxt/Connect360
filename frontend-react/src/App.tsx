@@ -8,7 +8,7 @@ import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ChatWidget } from './components/ChatWidget'
 import { AskDgsWidget } from './components/AskDgsWidget'
-import { SceneryBackdrop, PetalField, Vignette, ChapterCard } from './components/Scenery'
+import { SceneryBackdrop, Vignette, ChapterCard } from './components/Scenery'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
@@ -34,12 +34,7 @@ function Shell() {
   }
 
   if (!isLoggedIn || !employee) {
-    return (
-      <>
-        <PetalField />
-        <Login />
-      </>
-    )
+    return <Login />
   }
 
   if (!employee.onboarding_completed) {
@@ -78,7 +73,6 @@ function Shell() {
   return (
     <>
       <SceneryBackdrop />
-      <PetalField />
       <Vignette />
       <ChapterCard title={pageTitle} />
       <div className="app-shell">
