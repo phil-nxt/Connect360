@@ -60,6 +60,34 @@ class EmployeeRepository(BaseRepository):
     def get_mentoring_preferences(self, employee_id: int) -> dict | None:
         return self.fetch_one("SELECT * FROM mentoring_preferences WHERE employee_id = ?", (employee_id,))
 
+    def set_mentoring_preferences(
+        self, employee_id: int, is_mentor: bool, is_mentee: bool, preferred_mode: str
+    ) -> None:
+        self.execute(
+            """
+            INSERT INTO mentoring_preferences (employee_id, is_mentor, is_mentee, preferred_mode)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(employee_id) DO UPDATE SET
+                is_mentor = excluded.is_mentor,
+                is_mentee = excluded.is_mentee,
+                preferred_mode = excluded.preferred_mode
+            """,
+            (employee_id, int(is_mentor), int(is_mentee), preferred_mode),
+        )
+
+    def create_signup(self, name: str, email: str) -> int:
+        """Minimal placeholder row for a brand-new @dentsu.com/@merkle.com login — the
+        onboarding questionnaire fills in the rest and flips onboarding_completed to 1."""
+        initials = "".join(p[0] for p in name.split()[:2]).upper() or "NJ"
+        return self.execute(
+            """
+            INSERT INTO employees (name, email, role_title, department, location, work_mode,
+                                    avatar_initials, onboarding_completed)
+            VALUES (?, ?, 'New joiner', 'Unassigned', 'Unassigned', 'Hybrid', ?, 0)
+            """,
+            (name, email, initials),
+        )
+
     def get_privacy_settings(self, employee_id: int) -> dict | None:
         row = self.fetch_one("SELECT * FROM privacy_settings WHERE employee_id = ?", (employee_id,))
         if row is None:

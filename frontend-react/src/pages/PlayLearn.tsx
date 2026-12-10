@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import type { Achievement, Employee, Passport, Quiz, QuizQuestion } from '../types'
 import { levelInfo } from '../components/Widgets'
+import { dailyIndex, getStreak, markPlayedToday } from '../dailyBoost'
 
 interface AttemptResult {
   is_correct: boolean
@@ -25,11 +26,16 @@ export function PlayLearn({ employee }: { employee: Employee }) {
   const [selectedIndex, setSelectedIndex] = useState<Record<number, number>>({})
   const [passport, setPassport] = useState<Passport | null>(null)
   const [achievementLookup, setAchievementLookup] = useState<Record<string, Achievement>>({})
+  const [streak, setStreak] = useState(() => getStreak(employee.id))
 
   useEffect(() => {
     api.get<Quiz[]>('/quizzes').then((qs) => {
       setQuiz(qs[0] ?? null)
-      if (qs[0]) api.get<QuizQuestion[]>(`/quizzes/${qs[0].id}/questions`).then(setQuestions)
+      if (qs[0])
+        api.get<QuizQuestion[]>(`/quizzes/${qs[0].id}/questions`).then((qqs) => {
+          setQuestions(qqs)
+          setIndex(dailyIndex(qqs.length))
+        })
     })
     api.get<Passport>(`/employees/${employee.id}/passport`).then((p) => {
       setPassport(p)
@@ -52,6 +58,7 @@ export function PlayLearn({ employee }: { employee: Employee }) {
     if (res.points_awarded > 0) {
       setPassport((p) => (p ? { ...p, xp: p.xp + res.points_awarded } : p))
     }
+    setStreak(markPlayedToday(employee.id))
   }
 
   const next = () => setIndex((i) => (questions.length ? (i + 1) % questions.length : 0))
@@ -66,8 +73,11 @@ export function PlayLearn({ employee }: { employee: Employee }) {
       <div className="grid grid-2">
         <div className="card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <h2 style={{ margin: 0 }}>🧠 Quick brain spark</h2>
-            <span className="tag orange">{quiz?.title ?? '2 minutes'}</span>
+            <h2 style={{ margin: 0 }}>🧠 Today's brain spark</h2>
+            <span className="row" style={{ gap: 6 }}>
+              {streak > 0 && <span className="tag gold">🔥 {streak}-day streak</span>}
+              <span className="tag orange">{quiz?.title ?? '2 minutes'}</span>
+            </span>
           </div>
           {!question ? (
             <p className="muted">No brain sparks available right now.</p>

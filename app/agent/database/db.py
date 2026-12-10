@@ -95,8 +95,22 @@ def init_db(reset: bool = False) -> None:
             _s3_pulled = True
     with connection() as conn:
         conn.executescript(_SCHEMA_PATH.read_text())
+        _migrate(conn)
     if reset:
         sync_to_s3()
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """CREATE TABLE IF NOT EXISTS in schema.sql doesn't add columns to a table that already
+    exists on disk from before this column existed — patch those in here, idempotently."""
+    try:
+        conn.execute("ALTER TABLE employees ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 1")
+    except sqlite3.OperationalError:
+        pass  # column already exists
+    try:
+        conn.execute("ALTER TABLE employee_media ADD COLUMN caption TEXT")
+    except sqlite3.OperationalError:
+        pass  # column already exists
 
 
 if __name__ == "__main__":

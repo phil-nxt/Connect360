@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { Employee, Match } from '../types'
-import { MatchRing } from '../components/Widgets'
 
 const SWIPE_THRESHOLD = 90
 const AXIS_LOCK_PX = 8
@@ -9,11 +8,29 @@ const FLY_OUT_DISTANCE = 700
 
 type DragState = { startX: number; startY: number; dx: number; dy: number; axis: 'x' | 'y' | null } | null
 
+const AVATAR_GRADIENTS = [
+  'linear-gradient(145deg, #ff6aa6, #7955e8)',
+  'linear-gradient(145deg, #ffb24c, #ff4f87)',
+  'linear-gradient(145deg, #45d4ca, #3855c5)',
+  'linear-gradient(145deg, #b9e84a, #45d4ca)',
+  'linear-gradient(145deg, #7955e8, #45d4ca)',
+]
+
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/)
+  return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase()
+}
+
+function avatarGradient(employeeId: number) {
+  return AVATAR_GRADIENTS[employeeId % AVATAR_GRADIENTS.length]
+}
+
 export function People({ employee }: { employee: Employee }) {
   const [matches, setMatches] = useState<Match[]>([])
   const [index, setIndex] = useState(0)
   const [sentIds, setSentIds] = useState<Set<number>>(new Set())
   const [note, setNote] = useState('')
+  const [showNote, setShowNote] = useState(false)
   const [drag, setDrag] = useState<DragState>(null)
   const [exit, setExit] = useState<'left' | 'right' | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -34,6 +51,7 @@ export function People({ employee }: { employee: Employee }) {
     setDrag(null)
     setExit(null)
     setNote('')
+    setShowNote(false)
   }
 
   const connect = async (target?: Match) => {
@@ -121,14 +139,10 @@ export function People({ employee }: { employee: Employee }) {
   const peekLift = 10 - 10 * Math.min(1, Math.abs(dx) / SWIPE_THRESHOLD)
 
   return (
-    <div className="people-page">
-      <div className="hud-header">
-        <div className="eyebrow">⚡ Match Protocol // Live</div>
+    <div className="match-page">
+      <div className="match-header">
         <h1>Swipe to Connect</h1>
-        <p className="muted">
-          Explainable, deterministic matches — nothing becomes an active connection until the other
-          person accepts. Drag the card right to connect, left to skip, or double-tap to connect instantly.
-        </p>
+        <p className="muted">Swipe right to connect, left to pass. Nothing happens until they say yes too.</p>
       </div>
 
       {error && (
@@ -138,7 +152,8 @@ export function People({ employee }: { employee: Employee }) {
       )}
 
       {!current ? (
-        <div className="card holo-card">
+        <div className="card match-card match-empty">
+          <span style={{ fontSize: 40 }}>✨</span>
           <p>You've been through today's matches. Check back later for more.</p>
         </div>
       ) : (
@@ -146,16 +161,17 @@ export function People({ employee }: { employee: Employee }) {
           <div className="swipe-deck">
             {next && (
               <div
-                className="card swipe-card holo-card behind"
+                className="card match-card behind"
                 style={{ transform: `translateY(${peekLift}px) scale(${peekScale})`, opacity: 0.7 }}
               >
-                <h2 style={{ marginBottom: 2 }}>{next.name}</h2>
-                <div className="muted">{next.role_title} · {next.department}</div>
+                <div className="match-avatar" style={{ background: avatarGradient(next.employee_id) }}>
+                  {initialsOf(next.name)}
+                </div>
               </div>
             )}
 
             <div
-              className="card swipe-card holo-card"
+              className="card match-card"
               style={{
                 transform: `translate(${dx}px, ${dy}px) rotate(${rotate}deg)`,
                 transition: drag ? 'none' : 'transform .25s cubic-bezier(.2,.7,.3,1)',
@@ -166,75 +182,81 @@ export function People({ employee }: { employee: Employee }) {
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
             >
-              <span className="holo-corner tl" />
-              <span className="holo-corner tr" />
-              <span className="holo-corner bl" />
-              <span className="holo-corner br" />
-
-              {burst && <div className="like-burst">⚡</div>}
+              {burst && <div className="like-burst">✨</div>}
 
               {dragIntent && (
                 <div className={`swipe-stamp ${dragIntent}`} style={{ opacity: intentStrength }}>
-                  {dragIntent === 'right' ? '⚡ CONNECT' : '✕ SKIP'}
+                  {dragIntent === 'right' ? 'LIKE' : 'NOPE'}
                 </div>
               )}
 
-              <div className="row" style={{ justifyContent: 'space-between' }}>
-                <div>
-                  <h2 style={{ marginBottom: 2 }}>{current.name}</h2>
-                  <div className="muted">{current.role_title} · {current.department}</div>
-                  <div className="muted">{current.location} · {current.work_mode}</div>
-                  <div style={{ marginTop: 6 }}>
-                    {current.is_mentor && <span className="tag green">⭐ Mentor</span>}
-                    {current.is_mentee && <span className="tag blue">🎯 Mentee</span>}
-                  </div>
+              <div className="match-avatar-wrap">
+                <div className="match-avatar" style={{ background: avatarGradient(current.employee_id) }}>
+                  {initialsOf(current.name)}
                 </div>
-                <MatchRing percent={current.score_percent} />
+                <div className="match-score-badge">{current.score_percent}%</div>
               </div>
 
-              <div style={{ marginTop: 12 }}>
+              <div className="match-name">{current.name}</div>
+              <div className="match-role">{current.role_title}</div>
+              <div className="match-meta">{current.department} · {current.location} · {current.work_mode}</div>
+
+              <div className="match-badges">
+                {current.is_mentor && <span className="pill pill-mentor">⭐ Mentor</span>}
+                {current.is_mentee && <span className="pill pill-mentee">🎯 Mentee</span>}
+              </div>
+
+              <div className="match-chips">
                 {current.skills_offer.map((s) => (
-                  <span className="skill" key={s}>{s}</span>
+                  <span className="pill pill-skill" key={s}>{s}</span>
                 ))}
               </div>
 
               {current.shared_interests.length > 0 && (
-                <div style={{ marginTop: 10 }}>
-                  <div className="muted" style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase' }}>
-                    Shared interests
-                  </div>
+                <div className="match-chips" style={{ marginTop: 2 }}>
                   {current.shared_interests.map((i) => (
-                    <span className="tag gold" key={i}>{i}</span>
+                    <span className="pill pill-interest" key={i}>✦ {i}</span>
                   ))}
                 </div>
               )}
 
-              <div className="reason">
-                <span className="reason-prompt">&gt;</span> Why this match: {current.why.join(' · ')}
-              </div>
+              <div className="match-why">{current.why.join(' · ')}</div>
 
-              <div className="field" style={{ marginTop: 14 }}>
-                <label>Optional note</label>
+              {showNote ? (
                 <input
+                  className="match-note-input"
                   placeholder="Say hello…"
+                  autoFocus
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   onPointerDown={(e) => e.stopPropagation()}
                 />
-              </div>
+              ) : (
+                <button
+                  className="match-note-toggle"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setShowNote(true)}
+                >
+                  💬 Add a note
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="row" style={{ justifyContent: 'center', marginTop: 14 }}>
-            <button className="btn btn-ghost btn-arcade" onClick={swipeLeft}>✕ Skip</button>
+          <div className="match-actions">
+            <button className="match-btn match-btn-pass" onClick={swipeLeft} aria-label="Pass">
+              ✕
+            </button>
             <button
-              className="btn btn-primary btn-arcade"
+              className="match-btn match-btn-like"
               disabled={sentIds.has(current.employee_id)}
               onClick={swipeRight}
+              aria-label="Connect"
             >
-              {sentIds.has(current.employee_id) ? '✓ Request sent' : '⚡ Connect'}
+              {sentIds.has(current.employee_id) ? '✓' : '🤝'}
             </button>
           </div>
+          <p className="muted match-hint">Tip: double-tap the card to like instantly</p>
         </div>
       )}
     </div>

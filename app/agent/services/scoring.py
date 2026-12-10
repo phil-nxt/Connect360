@@ -2,11 +2,12 @@
 it only narrates the `signals` this module already produced."""
 
 DEFAULT_WEIGHTS = {
-    "skill_complementarity": 0.30,
-    "shared_interests": 0.20,
-    "learning_goal_alignment": 0.25,
+    "skill_complementarity": 0.25,
+    "shared_interests": 0.15,
+    "learning_goal_alignment": 0.20,
     "mentoring_preference_alignment": 0.15,
     "collaboration_relevance": 0.10,
+    "semantic_similarity": 0.15,
 }
 
 
@@ -54,7 +55,11 @@ def weighted_match_score(
     seeker: dict,
     candidate: dict,
     weights: dict[str, float] | None = None,
+    semantic_similarity: float = 0.0,
 ) -> dict:
+    """`semantic_similarity` (0..1) is computed upstream by services/embeddings.py from each
+    profile's Bedrock embedding — it arrives here as a plain float, same as every other signal,
+    so it's weighted and explained exactly like the rest. The LLM never sees or adjusts it."""
     weights = weights or DEFAULT_WEIGHTS
     signals = {
         "skill_complementarity": skill_complementarity(
@@ -71,6 +76,7 @@ def weighted_match_score(
         "collaboration_relevance": collaboration_relevance(
             seeker.get("department", ""), candidate.get("department", "")
         ),
+        "semantic_similarity": semantic_similarity,
     }
     score = sum(signals[k] * weights.get(k, 0.0) for k in signals)
     return {

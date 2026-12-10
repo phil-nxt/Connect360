@@ -18,9 +18,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>
 }
 
-async function upload<T>(path: string, file: File): Promise<T> {
+async function upload<T>(path: string, file: File, fields?: Record<string, string>): Promise<T> {
   const form = new FormData()
   form.append('file', file)
+  for (const [key, value] of Object.entries(fields ?? {})) form.append(key, value)
   const res = await fetch(`${BASE}${path}`, { method: 'POST', body: form })
   if (!res.ok) {
     throw await toError(res, 'POST', path)
@@ -34,7 +35,7 @@ export const api = {
     request<T>(path, { method: 'POST', body: body ? JSON.stringify(body) : undefined }),
   put: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: 'PUT', body: body ? JSON.stringify(body) : undefined }),
-  upload: <T>(path: string, file: File) => upload<T>(path, file),
+  upload: <T>(path: string, file: File, fields?: Record<string, string>) => upload<T>(path, file, fields),
 }
 
 // Backend returns media URLs rooted at /api/media/... — resolve them under the same

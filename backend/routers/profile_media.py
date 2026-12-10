@@ -5,7 +5,7 @@ from pathlib import Path
 from backend import deps  # noqa: F401  (sets up sys.path to app/agent before the imports below)
 from backend.moderation import check_offensive
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from repositories.profile_media_repository import ProfileMediaRepository
@@ -21,31 +21,41 @@ PHOTO_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 VIDEO_TYPES = {"video/mp4", "video/webm", "video/quicktime"}
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 MAX_VIDEO_BYTES = 60 * 1024 * 1024
+MAX_CAPTION_LEN = 500
 
 
-def _save_media(employee_id: int, file: UploadFile, media_type: str, allowed_types: set[str], max_bytes: int) -> dict:
+def _save_media(
+    employee_id: int, file: UploadFile, media_type: str, allowed_types: set[str], max_bytes: int,
+    caption: str | None,
+) -> dict:
     if file.content_type not in allowed_types:
         raise HTTPException(400, f"Unsupported {media_type} type: {file.content_type}")
     data = file.file.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise HTTPException(400, f"{media_type.capitalize()} exceeds the {max_bytes // (1024 * 1024)}MB limit")
 
+    caption = (caption or "").strip()[:MAX_CAPTION_LEN] or None
+    if caption:
+        offensive, reason = check_offensive(caption)
+        if offensive:
+            raise HTTPException(422, f"This couldn't be posted: {reason}")
+
     ext = Path(file.filename or "").suffix
     stored_name = f"{employee_id}-{media_type}-{uuid.uuid4().hex}{ext}"
     (MEDIA_DIR / stored_name).write_bytes(data)
 
-    media_id = _media.add_media(employee_id, media_type, stored_name, file.filename, file.content_type)
-    return {"id": media_id, "media_type": media_type, "url": f"/api/media/{stored_name}"}
+    media_id = _media.add_media(employee_id, media_type, stored_name, file.filename, file.content_type, caption)
+    return {"id": media_id, "media_type": media_type, "caption": caption, "url": f"/api/media/{stored_name}"}
 
 
 @router.post("/{employee_id}/photo")
-def upload_photo(employee_id: int, file: UploadFile = File(...)) -> dict:
-    return _save_media(employee_id, file, "photo", PHOTO_TYPES, MAX_PHOTO_BYTES)
+def upload_photo(employee_id: int, file: UploadFile = File(...), caption: str = Form("")) -> dict:
+    return _save_media(employee_id, file, "photo", PHOTO_TYPES, MAX_PHOTO_BYTES, caption)
 
 
 @router.post("/{employee_id}/video")
-def upload_video(employee_id: int, file: UploadFile = File(...)) -> dict:
-    return _save_media(employee_id, file, "video", VIDEO_TYPES, MAX_VIDEO_BYTES)
+def upload_video(employee_id: int, file: UploadFile = File(...), caption: str = Form("")) -> dict:
+    return _save_media(employee_id, file, "video", VIDEO_TYPES, MAX_VIDEO_BYTES, caption)
 
 
 @router.get("/{employee_id}/media")
@@ -54,11 +64,18 @@ def list_media(employee_id: int) -> dict:
     return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
 
 
+@feed_router.post("/media/{media_id}/like")
+def toggle_like(media_id: int, employee_id: int) -> dict:
+    return _media.toggle_like(media_id, employee_id)
+
+
 @feed_router.get("/media-feed")
-def media_feed(limit: int = 60) -> dict:
-    """Company-wide feed — every employee's photos/videos, newest first. Used by Home's
-    media strip so an upload is visible to everyone, not just the person who posted it."""
-    rows = _media.list_all_media(limit)
+def media_feed(limit: int = 60, viewer_employee_id: int | None = None) -> dict:
+    """Company-wide feed — every employee's posts, newest first by default. Pass
+    viewer_employee_id to re-rank toward the viewer's department, role band and interests
+    (see ProfileMediaRepository._personalize) — a deterministic, explainable boost, not an
+    ML ranking model."""
+    rows = _media.list_all_media(limit, viewer_employee_id)
     return {"media": [{**row, "url": f"/api/media/{row['filename']}"} for row in rows]}
 
 

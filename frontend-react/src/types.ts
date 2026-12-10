@@ -8,6 +8,7 @@ export interface Employee {
   work_mode: string
   user_role: string
   avatar_initials: string
+  onboarding_completed: number
   [key: string]: unknown
 }
 
@@ -82,12 +83,20 @@ export interface Opportunity {
   why: string[]
 }
 
+export interface CommunityMemberPreview {
+  id: number
+  name: string
+  avatar_initials: string
+}
+
 export interface Community {
   id: number
   name: string
   description: string
   category: string
   member_count: number
+  is_member?: boolean
+  members_preview?: CommunityMemberPreview[]
 }
 
 export interface Mission {
@@ -142,9 +151,14 @@ export interface MediaItem {
   employee_id?: number
   employee_name?: string
   avatar_initials?: string
+  role_title?: string
+  department?: string
   media_type: 'photo' | 'video'
   filename: string
   original_name: string | null
+  caption?: string | null
+  like_count?: number
+  liked_by_me?: boolean
   created_at: string
   url: string
 }

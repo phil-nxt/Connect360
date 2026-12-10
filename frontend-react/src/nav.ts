@@ -4,6 +4,7 @@ export const NAV_PAGES = [
   { key: 'requests', icon: '📨', title: 'Requests Inbox' },
   { key: 'opportunities', icon: '✦', title: 'Opportunity Radar' },
   { key: 'missions', icon: '◈', title: 'Shared Missions' },
+  { key: 'clubs', icon: '🎲', title: 'Hobby Clubs' },
   { key: 'passport', icon: '✧', title: 'Stamp Passport' },
   { key: 'play', icon: '🧠', title: 'Play & Learn' },
   { key: 'growth', icon: '🌱', title: 'Growth & Manager Connect' },

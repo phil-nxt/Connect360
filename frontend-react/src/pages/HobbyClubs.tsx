@@ -1,0 +1,200 @@
+import { useEffect, useMemo, useState } from 'react'
+import { api } from '../api'
+import type { Community, Employee } from '../types'
+
+const CATEGORY_ICON: Record<string, string> = {
+  'Hobby Clubs': '🎲',
+  'AI & Innovation': '🤖',
+  'Cross-functional': '🌐',
+  Onboarding: '🌱',
+}
+
+const CLUB_ICON: Record<string, string> = {
+  'Photography Collective': '📷',
+  'Book Lovers Lounge': '📚',
+  'Runners & Cyclists Club': '🏃',
+  'Board Game Nights': '🎲',
+  'Home Cooks & Bakers': '🍰',
+  'Music Makers Circle': '🎸',
+  'Gardening & Plant Parents': '🪴',
+}
+
+interface Accent {
+  icon: string
+  top: string
+  tag: string
+}
+
+const ACCENTS: Accent[] = [
+  { icon: 'linear-gradient(135deg, #ffe1ec, #ffd0e1)', top: 'linear-gradient(90deg, var(--pink), #ff8fb3)', tag: 'pink' },
+  { icon: 'linear-gradient(135deg, #e9e0ff, #dcd0ff)', top: 'linear-gradient(90deg, var(--violet), #a98cf0)', tag: 'violet' },
+  { icon: 'linear-gradient(135deg, #d8f9f5, #c2f3ec)', top: 'linear-gradient(90deg, var(--aqua), #7fe6de)', tag: 'aqua' },
+  { icon: 'linear-gradient(135deg, #eefabf, #e2f79a)', top: 'linear-gradient(90deg, var(--lime), #cdef78)', tag: 'lime' },
+  { icon: 'linear-gradient(135deg, #fff1cf, #ffe6a8)', top: 'linear-gradient(90deg, var(--gold), #ffd977)', tag: 'gold' },
+]
+
+const AVATAR_COLORS = ['#ff4f87', '#7955e8', '#45d4ca', '#f4c74f', '#3855be', '#16a06c']
+
+function avatarColor(id: number): string {
+  return AVATAR_COLORS[id % AVATAR_COLORS.length]
+}
+
+const TAG_CLASS: Record<string, string> = { pink: '', violet: 'blue', aqua: 'green', lime: 'green', gold: 'gold' }
+
+type Filter = 'all' | 'hobby' | 'other' | 'mine'
+
+export function HobbyClubs({ employee }: { employee: Employee }) {
+  const [communities, setCommunities] = useState<Community[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [justJoinedId, setJustJoinedId] = useState<number | null>(null)
+  const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useState('')
+
+  const load = async () => {
+    try {
+      const data = await api.get<{ communities: Community[] }>(`/communities?employee_id=${employee.id}`)
+      setCommunities(data.communities)
+      setError(null)
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [employee.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const join = async (communityId: number) => {
+    setBusyId(communityId)
+    try {
+      await api.post(`/communities/${communityId}/join`, { employee_id: employee.id })
+      await load()
+      setJustJoinedId(communityId)
+      setTimeout(() => setJustJoinedId((id) => (id === communityId ? null : id)), 1400)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const hobbyCount = communities?.filter((c) => c.category === 'Hobby Clubs').length ?? 0
+  const joinedCount = communities?.filter((c) => c.is_member).length ?? 0
+
+  const filtered = useMemo(() => {
+    if (!communities) return []
+    let list = communities
+    if (filter === 'hobby') list = list.filter((c) => c.category === 'Hobby Clubs')
+    else if (filter === 'other') list = list.filter((c) => c.category !== 'Hobby Clubs')
+    else if (filter === 'mine') list = list.filter((c) => c.is_member)
+    if (query.trim()) {
+      const q = query.trim().toLowerCase()
+      list = list.filter((c) => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q))
+    }
+    return list
+  }, [communities, filter, query])
+
+  return (
+    <div>
+      <div className="banner">
+        <span className="eyebrow" style={{ color: '#f4c74f' }}>Find your people</span>
+        <h1 style={{ margin: '6px 0 0', color: '#fff' }}>🎉 Hobby Clubs</h1>
+        <p>Join colleagues who share what you love outside of work — no agenda, just good company.</p>
+        <div className="banner-stats">
+          <div className="bstat">
+            <span className="n">{communities?.length ?? '—'}</span>
+            <span className="l">Clubs open</span>
+          </div>
+          <div className="bstat">
+            <span className="n">{hobbyCount}</span>
+            <span className="l">Hobby clubs</span>
+          </div>
+          <div className="bstat">
+            <span className="n">{joinedCount}</span>
+            <span className="l">You've joined</span>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="card">
+          <p>Something went wrong: {error}</p>
+          <button className="btn btn-secondary" onClick={load} style={{ marginTop: 10 }}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      <div className="club-search">
+        <span className="icon">🔎</span>
+        <input placeholder="Search clubs by name or topic…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </div>
+
+      <div className="chip-row">
+        <button className={`chip ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+          All clubs <span className="count">{communities?.length ?? 0}</span>
+        </button>
+        <button className={`chip ${filter === 'hobby' ? 'active' : ''}`} onClick={() => setFilter('hobby')}>
+          🎲 Hobby clubs <span className="count">{hobbyCount}</span>
+        </button>
+        <button className={`chip ${filter === 'other' ? 'active' : ''}`} onClick={() => setFilter('other')}>
+          🤝 Work circles <span className="count">{(communities?.length ?? 0) - hobbyCount}</span>
+        </button>
+        <button className={`chip ${filter === 'mine' ? 'active' : ''}`} onClick={() => setFilter('mine')}>
+          ✅ My clubs <span className="count">{joinedCount}</span>
+        </button>
+      </div>
+
+      {communities === null && !error && <p className="muted">Loading clubs…</p>}
+
+      {communities !== null && filtered.length === 0 && (
+        <div className="card">
+          <p className="muted">No clubs match that search — try a different word or filter.</p>
+        </div>
+      )}
+
+      {filtered.length > 0 && (
+        <div className="grid grid-3">
+          {filtered.map((c, i) => {
+            const accent = ACCENTS[i % ACCENTS.length]
+            const isHobby = c.category === 'Hobby Clubs'
+            const icon = CLUB_ICON[c.name] ?? CATEGORY_ICON[c.category] ?? '✨'
+            const justJoined = justJoinedId === c.id
+            return (
+              <div key={c.id} className={`card club-card ${c.is_member ? 'joined' : ''}`}>
+                <span className="club-top-bar" style={{ background: accent.top }} />
+                <div className="club-icon" style={{ background: accent.icon }}>
+                  {icon}
+                </div>
+                <span className={`tag ${TAG_CLASS[accent.tag]}`}>{isHobby ? '🎲 Hobby Club' : c.category}</span>
+                <h3 style={{ margin: '10px 0 2px' }}>{c.name}</h3>
+                <p className="club-desc">{c.description}</p>
+
+                <div className="club-footer">
+                  <div className="avatar-stack">
+                    {(c.members_preview ?? []).slice(0, 3).map((m) => (
+                      <div key={m.id} className="mini-avatar" style={{ background: avatarColor(m.id) }} title={m.name}>
+                        {m.avatar_initials}
+                      </div>
+                    ))}
+                    {c.member_count > 3 && <div className="mini-more">+{c.member_count - 3}</div>}
+                    {c.member_count === 0 && <span className="muted" style={{ fontSize: 11 }}>Be the first to join</span>}
+                  </div>
+                  <button
+                    className={`btn ${c.is_member ? 'btn-club-joined' : 'btn-primary'}`}
+                    disabled={busyId === c.id || c.is_member}
+                    onClick={() => join(c.id)}
+                    style={justJoined ? { animation: 'c360-pop .4s ease' } : undefined}
+                  >
+                    {c.is_member ? '✓ Joined' : busyId === c.id ? 'Joining…' : 'Join club'}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

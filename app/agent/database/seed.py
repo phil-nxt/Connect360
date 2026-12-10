@@ -149,6 +149,13 @@ COMMUNITIES = [
     ("Responsible AI Circle", "Exchange patterns, guardrails and practical examples for responsible AI adoption.", "AI & Innovation"),
     ("Creative Technology Showcase", "Explore how creative, data and engineering teams combine skills to solve problems.", "Cross-functional"),
     ("New Joiner Welcome Circle", "Help new colleagues find their people in their first 90 days.", "Onboarding"),
+    ("Photography Collective", "Swap tips, gear advice and weekend shots with fellow shutterbugs.", "Hobby Clubs"),
+    ("Book Lovers Lounge", "A casual monthly read-and-discuss circle for fiction and non-fiction fans.", "Hobby Clubs"),
+    ("Runners & Cyclists Club", "Plan group runs, rides and share training routes across locations.", "Hobby Clubs"),
+    ("Board Game Nights", "Weekly casual board and card game sessions, in-office and over video.", "Hobby Clubs"),
+    ("Home Cooks & Bakers", "Share recipes, swap cooking hacks and trade kitchen wins and fails.", "Hobby Clubs"),
+    ("Music Makers Circle", "For colleagues who play instruments, sing or just love talking music.", "Hobby Clubs"),
+    ("Gardening & Plant Parents", "Trade plant care tips and show off your desk and balcony gardens.", "Hobby Clubs"),
 ]
 
 MISSIONS = [
@@ -303,6 +310,20 @@ def seed(reset: bool = True) -> None:
                 "INSERT INTO community_members (community_id, employee_id) VALUES (?, ?)",
                 (community_ids[0], employee_ids[member]),
             )
+        HOBBY_CLUB_MEMBERS = {
+            4: ["Yuki Tanaka", "Carlos Ibarra"],
+            5: ["Priya Menon", "Lina Petrova"],
+            6: ["Arjun Rao", "Tariq Hassan", "Ronit Kumar"],
+            7: ["Noor Fatima", "Shivangi Bakshi"],
+            8: ["Meera Raman"],
+            9: ["Oluwaseun Bello", "Saif Ahmed"],
+        }
+        for idx, members in HOBBY_CLUB_MEMBERS.items():
+            for member in members:
+                conn.execute(
+                    "INSERT INTO community_members (community_id, employee_id) VALUES (?, ?)",
+                    (community_ids[idx], employee_ids[member]),
+                )
 
         mission_ids = []
         for title, description, category, duration, difficulty, points, criteria in MISSIONS:

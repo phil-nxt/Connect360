@@ -7,6 +7,8 @@ interface EmployeeContextValue {
   employee: Employee | null
   isLoggedIn: boolean
   login: (id: number) => void
+  loginWithEmail: (email: string) => Promise<Employee>
+  updateEmployee: (employee: Employee) => void
   logout: () => void
   setEmployeeId: (id: number) => void
   refreshEmployees: () => void
@@ -37,15 +39,31 @@ export function EmployeeProvider({ children }: { children: ReactNode }) {
     if (employeeId !== null) localStorage.setItem('c360_employee_id', String(employeeId))
   }, [employeeId])
 
+  const updateEmployee = (updated: Employee) => {
+    setEmployees((prev) => {
+      const exists = prev.some((e) => e.id === updated.id)
+      return exists ? prev.map((e) => (e.id === updated.id ? updated : e)) : [...prev, updated]
+    })
+  }
+
   const login = (id: number) => {
     setEmployeeId(id)
     setIsLoggedIn(true)
     localStorage.setItem('c360_logged_in', '1')
   }
 
+  const loginWithEmail = async (email: string): Promise<Employee> => {
+    const result = await api.post<Employee>('/auth/login', { email })
+    updateEmployee(result)
+    login(result.id)
+    return result
+  }
+
   const logout = () => {
     setIsLoggedIn(false)
+    setEmployeeId(null)
     localStorage.removeItem('c360_logged_in')
+    localStorage.removeItem('c360_employee_id')
   }
 
   const employee = useMemo(
@@ -55,7 +73,18 @@ export function EmployeeProvider({ children }: { children: ReactNode }) {
 
   return (
     <EmployeeContext.Provider
-      value={{ employees, employee, isLoggedIn, login, logout, setEmployeeId, refreshEmployees: load, loading }}
+      value={{
+        employees,
+        employee,
+        isLoggedIn,
+        login,
+        loginWithEmail,
+        updateEmployee,
+        logout,
+        setEmployeeId,
+        refreshEmployees: load,
+        loading,
+      }}
     >
       {children}
     </EmployeeContext.Provider>

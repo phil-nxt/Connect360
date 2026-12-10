@@ -48,3 +48,13 @@ class CommunityRepository(BaseRepository):
             "SELECT COUNT(*) AS n FROM community_members WHERE community_id = ?", (community_id,)
         )
         return row["n"] if row else 0
+
+    def members_preview(self, community_id: int, limit: int = 4) -> list[dict]:
+        return self.fetch_all(
+            """
+            SELECT e.id, e.name, e.avatar_initials FROM community_members m
+            JOIN employees e ON e.id = m.employee_id
+            WHERE m.community_id = ? ORDER BY m.employee_id LIMIT ?
+            """,
+            (community_id, limit),
+        )

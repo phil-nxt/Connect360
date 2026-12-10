@@ -12,7 +12,16 @@ CREATE TABLE IF NOT EXISTS employees (
     manager_id INTEGER REFERENCES employees(id),
     bio TEXT,
     avatar_initials TEXT,
+    onboarding_completed INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS employee_embeddings (
+    employee_id INTEGER PRIMARY KEY REFERENCES employees(id) ON DELETE CASCADE,
+    model_id TEXT NOT NULL,
+    embedding BLOB NOT NULL,
+    source_text TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS employee_skills (
@@ -51,9 +60,19 @@ CREATE TABLE IF NOT EXISTS employee_media (
     filename TEXT NOT NULL,
     original_name TEXT,
     content_type TEXT,
+    caption TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_employee_media_employee ON employee_media(employee_id);
+
+CREATE TABLE IF NOT EXISTS employee_media_likes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    media_id INTEGER NOT NULL REFERENCES employee_media(id) ON DELETE CASCADE,
+    employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(media_id, employee_id)
+);
+CREATE INDEX IF NOT EXISTS idx_employee_media_likes_media ON employee_media_likes(media_id);
 
 CREATE TABLE IF NOT EXISTS learning_goals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

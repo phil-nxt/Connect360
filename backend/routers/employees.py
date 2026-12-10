@@ -4,6 +4,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from repositories.employee_repository import EmployeeRepository
+from services.activity import log_activity
+from services.embeddings import upsert_employee_embedding
+from services.gamification import evaluate_and_award_achievements
 from tools.employee_matching import find_employee_matches
 from tools.gamification import get_employee_passport, refresh_achievement_eligibility
 from tools.opportunity_recommendation import recommend_opportunities_for_employee
@@ -23,6 +26,21 @@ class ProfileUpdate(BaseModel):
     skills_offer: list[str] | None = None
     skills_develop: list[str] | None = None
     interests: list[str] | None = None
+
+
+class OnboardingBody(BaseModel):
+    role_title: str
+    department: str
+    location: str
+    work_mode: str
+    skills_offer: list[str] = []
+    skills_develop: list[str] = []
+    interests: list[str] = []
+    tech_interests: list[str] = []
+    is_mentor: bool = False
+    is_mentee: bool = False
+    preferred_mode: str = "either"
+    bio: str = ""
 
 
 @router.get("")
@@ -69,6 +87,33 @@ def update_profile(employee_id: int, body: ProfileUpdate):
         _employees.set_skills(employee_id, body.skills_develop, "develop")
     if body.interests is not None:
         _employees.set_interests(employee_id, body.interests)
+    return _employees.full_profile(employee_id)
+
+
+@router.post("/{employee_id}/onboarding")
+def complete_onboarding(employee_id: int, body: OnboardingBody):
+    employee = _employees.get_by_id(employee_id)
+    if not employee:
+        raise HTTPException(status_code=404, detail="employee not found")
+
+    _employees.update_profile(
+        employee_id,
+        role_title=body.role_title,
+        department=body.department,
+        location=body.location,
+        work_mode=body.work_mode,
+        bio=body.bio,
+        onboarding_completed=1,
+    )
+    _employees.set_skills(employee_id, body.skills_offer, "offer")
+    _employees.set_skills(employee_id, body.skills_develop, "develop")
+    _employees.set_interests(employee_id, [*body.interests, *body.tech_interests])
+    _employees.set_mentoring_preferences(employee_id, body.is_mentor, body.is_mentee, body.preferred_mode)
+
+    profile = _employees.full_profile(employee_id)
+    upsert_employee_embedding(employee_id, profile)
+    evaluate_and_award_achievements(employee_id)
+    log_activity(employee_id, "complete_onboarding", "", "profile completed, embedding generated")
     return _employees.full_profile(employee_id)
 
 

@@ -1,8 +1,10 @@
 import { NAV_PAGES, type PageKey } from '../nav'
 import { useEmployee } from '../context/EmployeeContext'
+import { hasPlayedToday } from '../dailyBoost'
 
 export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: PageKey) => void }) {
   const { employee, logout } = useEmployee()
+  const showPlayBadge = employee ? !hasPlayedToday(employee.id) : false
 
   return (
     <aside className="sidebar">
@@ -21,6 +23,7 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
         >
           <span>{p.icon}</span>
           <span>{p.title}</span>
+          {p.key === 'play' && showPlayBadge && <span className="nav-dot" aria-label="Daily brain boost waiting" />}
         </button>
       ))}
       <div className="footnote">

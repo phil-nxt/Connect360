@@ -9,6 +9,16 @@ const TYPE_LABEL: Record<Opportunity['type'], string> = { mentor: 'Mentor match'
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024
 
+function timeAgo(createdAt: string): string {
+  const then = new Date(createdAt.replace(' ', 'T') + 'Z').getTime()
+  const mins = Math.max(0, Math.round((Date.now() - then) / 60000))
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins}m ago`
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return `${hours}h ago`
+  return `${Math.round(hours / 24)}d ago`
+}
+
 export function Home({ employee }: { employee: Employee }) {
   const [connections, setConnections] = useState<number | null>(null)
   const [passport, setPassport] = useState<Passport | null>(null)
@@ -18,10 +28,16 @@ export function Home({ employee }: { employee: Employee }) {
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploading, setUploading] = useState<'photo' | 'video' | null>(null)
+  const [caption, setCaption] = useState('')
+  const [burstId, setBurstId] = useState<number | null>(null)
   const photoInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
 
-  const loadMedia = () => api.get<{ media: MediaItem[] }>('/media-feed').then((r) => setMedia(r.media)).catch(() => {})
+  const loadMedia = () =>
+    api
+      .get<{ media: MediaItem[] }>(`/media-feed?viewer_employee_id=${employee.id}`)
+      .then((r) => setMedia(r.media))
+      .catch(() => {})
 
   useEffect(() => {
     api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
@@ -73,12 +89,35 @@ export function Home({ employee }: { employee: Employee }) {
     }
     setUploading(kind)
     try {
-      await api.upload(`/employees/${employee.id}/${kind}`, file)
+      await api.upload(`/employees/${employee.id}/${kind}`, file, { caption })
+      setCaption('')
       await loadMedia()
     } catch (e) {
       setUploadError((e as Error).message)
     } finally {
       setUploading(null)
+    }
+  }
+
+  const toggleLike = async (item: MediaItem) => {
+    const wasLiked = item.liked_by_me
+    setMedia((prev) =>
+      prev.map((m) =>
+        m.id === item.id
+          ? { ...m, liked_by_me: !wasLiked, like_count: (m.like_count ?? 0) + (wasLiked ? -1 : 1) }
+          : m,
+      ),
+    )
+    if (!wasLiked) {
+      setBurstId(item.id)
+      setTimeout(() => setBurstId(null), 700)
+    }
+    try {
+      await api.post<{ liked_by_me: boolean; like_count: number }>(
+        `/media/${item.id}/like?employee_id=${employee.id}`,
+      )
+    } catch {
+      await loadMedia()
     }
   }
 
@@ -88,37 +127,75 @@ export function Home({ employee }: { employee: Employee }) {
       <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => handleUpload('video', e.target.files?.[0])} />
 
       <div className="home-composer">
-        <div className="avatar home-composer-avatar">{employee.avatar_initials}</div>
-        <div className="home-composer-prompt" onClick={() => photoInputRef.current?.click()}>
-          Share a photo or video, {employee.name.split(' ')[0]}…
+        <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+          <div className="avatar home-composer-avatar">{employee.avatar_initials}</div>
+          <textarea
+            className="home-composer-input"
+            placeholder={`Share an update, ${employee.name.split(' ')[0]}…`}
+            value={caption}
+            onChange={(e) => setCaption(e.target.value)}
+            rows={1}
+          />
         </div>
-        <button className="home-composer-action" disabled={uploading === 'photo'} onClick={() => photoInputRef.current?.click()}>
-          <span className="home-composer-action-icon photo">🖼️</span>
-          <span>{uploading === 'photo' ? 'Uploading…' : 'Photo'}</span>
-        </button>
-        <button className="home-composer-action" disabled={uploading === 'video'} onClick={() => videoInputRef.current?.click()}>
-          <span className="home-composer-action-icon video">🎬</span>
-          <span>{uploading === 'video' ? 'Uploading…' : 'Video'}</span>
-        </button>
+        <div className="row" style={{ justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
+          <button className="home-composer-action" disabled={uploading === 'photo'} onClick={() => photoInputRef.current?.click()}>
+            <span className="home-composer-action-icon photo">🖼️</span>
+            <span>{uploading === 'photo' ? 'Uploading…' : 'Photo'}</span>
+          </button>
+          <button className="home-composer-action" disabled={uploading === 'video'} onClick={() => videoInputRef.current?.click()}>
+            <span className="home-composer-action-icon video">🎬</span>
+            <span>{uploading === 'video' ? 'Uploading…' : 'Video'}</span>
+          </button>
+        </div>
       </div>
       {uploadError && <div className="callout callout-error" role="alert">⚠ {uploadError}</div>}
 
-      <div className="home-media-strip">
+      <div className="home-feed-personalized-note">
+        <span>✨</span> Sorted for you — boosted by your department, interests and recent activity.
+      </div>
+
+      <div className="home-post-list">
         {media.length === 0 ? (
-          <div className="home-media-empty-note">No photos or videos yet — be the first to share one above.</div>
+          <div className="home-media-empty-note">No updates yet — be the first to share one above.</div>
         ) : (
           media.map((m) => (
-            <button key={m.id} className="home-media-thumb" onClick={() => setActiveMedia(m)} title={m.employee_name}>
-              {m.media_type === 'photo' ? (
-                <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
-              ) : (
-                <>
-                  <video src={mediaUrl(m.url)} muted />
-                  <span className="home-media-thumb-play">▶</span>
-                </>
-              )}
-              {m.employee_name && <span className="home-media-thumb-by">{m.employee_name.split(' ')[0]}</span>}
-            </button>
+            <div key={m.id} className="card home-post-card">
+              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div className="row" style={{ gap: 10 }}>
+                  <div className="avatar home-post-avatar">{m.avatar_initials ?? m.employee_name?.slice(0, 2)}</div>
+                  <div>
+                    <b>{m.employee_name}</b>
+                    <div className="muted" style={{ fontSize: 12 }}>
+                      {[m.role_title, m.department].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                </div>
+                <span className="muted" style={{ fontSize: 12 }}>{timeAgo(m.created_at)}</span>
+              </div>
+
+              {m.caption && <p className="home-post-caption">{m.caption}</p>}
+
+              <div className="home-post-media" onClick={() => setActiveMedia(m)}>
+                {m.media_type === 'photo' ? (
+                  <img src={mediaUrl(m.url)} alt={m.original_name ?? 'Photo'} />
+                ) : (
+                  <video src={mediaUrl(m.url)} controls />
+                )}
+              </div>
+
+              <div className="home-post-actions">
+                <button
+                  className={`home-post-like ${m.liked_by_me ? 'liked' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    toggleLike(m)
+                  }}
+                >
+                  {burstId === m.id && <span className="like-burst">💖</span>}
+                  {m.liked_by_me ? '❤️' : '🤍'} {m.like_count ?? 0}
+                </button>
+              </div>
+            </div>
           ))
         )}
       </div>

@@ -38,6 +38,38 @@ same repository/service/tool functions directly (no HTTP hop to the agent) for l
 and writes. `tools/_compat.py` lets the tool modules import cleanly whether or not `strands` is
 installed, since only the AgentCore deploy environment needs it.
 
+### Request flow, local dev vs. deployed
+
+```mermaid
+flowchart LR
+    subgraph Local dev
+        User1[Browser] --> React[React SPA :5173]
+        React --> FastAPI[FastAPI backend :8000]
+        FastAPI --> Svc1[repositories / services]
+        Admin[Admin console\nadmin_cli.py] --> Svc1
+        Svc1 --> SQLite1[(connect360.db\nlocal file)]
+        FastAPI -. narrate only .-> Bedrock1[Bedrock Converse]
+    end
+
+    subgraph Deployed on AWS
+        User2[Any caller] --> Runtime[AgentCore Runtime\nStrands agent]
+        Runtime --> Tools[tools/ -> services/ -> repositories/]
+        Tools --> SQLite2[(connect360.db\n/tmp, per container)]
+        SQLite2 <-->|pull on cold start\npush after writes| S3[(S3 bucket\nCONNECT360_S3_BUCKET)]
+        Admin -.->|pull / sql / import-csv / push| S3
+        Runtime --> Memory[AgentCore Memory\nsemantic + episodic]
+        Runtime -->|narrate tool output| Bedrock2[Bedrock\nclaude-sonnet-5-5]
+    end
+```
+
+Both halves run the exact same deterministic business logic (`services/scoring.py`,
+`matching.py`, `gamification.py`, …) — Bedrock only narrates numbers those modules already
+computed, it never invents them. Locally there's one SQLite file; deployed, the Runtime's own
+filesystem is read-only outside `/tmp`, so `database/db.py` downloads the DB from S3 on first use
+per container and re-uploads it after any write — that's what lets the admin console
+(`admin_cli.py`) insert or bulk-import records from a terminal and have the next chat invocation
+see them, or vice versa.
+
 ## Why Bedrock never computes a score
 
 Every match percentage, XP amount, and achievement-eligibility check is deterministic Python in

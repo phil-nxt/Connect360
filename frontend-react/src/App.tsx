@@ -4,12 +4,14 @@ import { EmployeeProvider, useEmployee } from './context/EmployeeContext'
 import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { CheckinDialog } from './components/CheckinDialog'
+import { DailyBoostPopup } from './components/DailyBoostPopup'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { NAV_PAGES, type PageKey } from './nav'
 import { Home } from './pages/Home'
 import { People } from './pages/People'
 import { Opportunities } from './pages/Opportunities'
 import { Missions } from './pages/Missions'
+import { HobbyClubs } from './pages/HobbyClubs'
 import { Passport } from './pages/Passport'
 import { PlayLearn } from './pages/PlayLearn'
 import { Growth } from './pages/Growth'
@@ -18,6 +20,7 @@ import { Knowledge } from './pages/Knowledge'
 import { Insights } from './pages/Insights'
 import { Profile } from './pages/Profile'
 import { Login } from './pages/Login'
+import { Onboarding } from './pages/Onboarding'
 import { Requests } from './pages/Requests'
 
 function Shell() {
@@ -33,6 +36,10 @@ function Shell() {
     return <Login />
   }
 
+  if (!employee.onboarding_completed) {
+    return <Onboarding employee={employee} />
+  }
+
   const renderPage = () => {
     switch (page) {
       case 'home':
@@ -45,6 +52,8 @@ function Shell() {
         return <Opportunities employee={employee} onNavigate={setPage} />
       case 'missions':
         return <Missions employee={employee} />
+      case 'clubs':
+        return <HobbyClubs employee={employee} />
       case 'passport':
         return <Passport employee={employee} />
       case 'play':
@@ -72,6 +81,7 @@ function Shell() {
         </ErrorBoundary>
       </main>
       {showCheckin && <CheckinDialog employee={employee} onClose={() => setShowCheckin(false)} />}
+      <DailyBoostPopup employeeId={employee.id} onPlay={() => setPage('play')} />
     </div>
   )
 }
