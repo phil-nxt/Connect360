@@ -1,25 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, mediaUrl } from '../api'
 import type { Employee, MediaItem, Opportunity, Passport } from '../types'
-import type { PageKey } from '../nav'
 import { StatCard, XpBar, levelInfo } from '../components/Widgets'
 import { useNarration } from '../useNarration'
 
 const TYPE_ICON: Record<Opportunity['type'], string> = { mentor: '🤝', community: '🌐', mission: '◈' }
 const TYPE_LABEL: Record<Opportunity['type'], string> = { mentor: 'Mentor match', community: 'Community', mission: 'Mission' }
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024
+const MAX_VIDEO_BYTES = 60 * 1024 * 1024
 
-export function Home({ employee, onNavigate }: { employee: Employee; onNavigate: (page: PageKey) => void }) {
+export function Home({ employee }: { employee: Employee }) {
   const [connections, setConnections] = useState<number | null>(null)
   const [passport, setPassport] = useState<Passport | null>(null)
   const [opportunities, setOpportunities] = useState<Opportunity[]>([])
   const [copied, setCopied] = useState(false)
   const [media, setMedia] = useState<MediaItem[]>([])
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
+  const [uploading, setUploading] = useState<'photo' | 'video' | null>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const videoInputRef = useRef<HTMLInputElement>(null)
+
+  const loadMedia = () => api.get<{ media: MediaItem[] }>('/media-feed').then((r) => setMedia(r.media)).catch(() => {})
 
   useEffect(() => {
     api.get<{ count: number }>(`/employees/${employee.id}/connections`).then((r) => setConnections(r.count)).catch(() => {})
     api.get<Passport>(`/employees/${employee.id}/passport`).then(setPassport).catch(() => {})
-    api.get<{ media: MediaItem[] }>('/media-feed').then((r) => setMedia(r.media)).catch(() => {})
+    loadMedia()
     api
       .get<{ mentors: Opportunity[]; communities: Opportunity[]; missions: Opportunity[] }>(
         `/employees/${employee.id}/opportunities`,
@@ -56,20 +63,49 @@ export function Home({ employee, onNavigate }: { employee: Employee; onNavigate:
     setTimeout(() => setCopied(false), 1800)
   }
 
+  const handleUpload = async (kind: 'photo' | 'video', file: File | undefined) => {
+    if (!file) return
+    setUploadError(null)
+    const maxBytes = kind === 'photo' ? MAX_PHOTO_BYTES : MAX_VIDEO_BYTES
+    if (file.size > maxBytes) {
+      setUploadError(`That ${kind} is over the ${Math.round(maxBytes / (1024 * 1024))}MB limit.`)
+      return
+    }
+    setUploading(kind)
+    try {
+      await api.upload(`/employees/${employee.id}/${kind}`, file)
+      await loadMedia()
+    } catch (e) {
+      setUploadError((e as Error).message)
+    } finally {
+      setUploading(null)
+    }
+  }
+
   return (
     <div className="home-page">
+      <input ref={photoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => handleUpload('photo', e.target.files?.[0])} />
+      <input ref={videoInputRef} type="file" accept="video/*" style={{ display: 'none' }} onChange={(e) => handleUpload('video', e.target.files?.[0])} />
+
+      <div className="home-composer">
+        <div className="avatar home-composer-avatar">{employee.avatar_initials}</div>
+        <div className="home-composer-prompt" onClick={() => photoInputRef.current?.click()}>
+          Share a photo or video, {employee.name.split(' ')[0]}…
+        </div>
+        <button className="home-composer-action" disabled={uploading === 'photo'} onClick={() => photoInputRef.current?.click()}>
+          <span className="home-composer-action-icon photo">🖼️</span>
+          <span>{uploading === 'photo' ? 'Uploading…' : 'Photo'}</span>
+        </button>
+        <button className="home-composer-action" disabled={uploading === 'video'} onClick={() => videoInputRef.current?.click()}>
+          <span className="home-composer-action-icon video">🎬</span>
+          <span>{uploading === 'video' ? 'Uploading…' : 'Video'}</span>
+        </button>
+      </div>
+      {uploadError && <div className="callout callout-error" role="alert">⚠ {uploadError}</div>}
+
       <div className="home-media-strip">
         {media.length === 0 ? (
-          <button className="home-media-empty" onClick={() => onNavigate('profile')}>
-            <span className="home-media-empty-logo">
-              <span className="brandmark home-media-empty-mark">C</span>
-              <span className="home-media-empty-badge">+</span>
-            </span>
-            <span className="home-media-empty-text">
-              <b>Add your first photo or video</b>
-              <small>Show up front and center on Connect360</small>
-            </span>
-          </button>
+          <div className="home-media-empty-note">No photos or videos yet — be the first to share one above.</div>
         ) : (
           media.map((m) => (
             <button key={m.id} className="home-media-thumb" onClick={() => setActiveMedia(m)} title={m.employee_name}>
