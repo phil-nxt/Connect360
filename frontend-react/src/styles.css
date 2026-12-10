@@ -76,12 +76,25 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe 
 .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
 .breadcrumb { color: var(--muted); font-size: 13px; }
 .breadcrumb b { color: var(--ink); }
-.avatar { width: 38px; height: 38px; border-radius: 50%; background: #e4eaff; color: #3855be; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; }
+.avatar {
+  width: 38px; height: 38px; border-radius: 50%; background: #e4eaff; color: #3855be; display: flex;
+  align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; position: relative;
+  border: 3px solid #fff; z-index: 1; transition: transform .18s ease;
+}
+.avatar::before {
+  content: ''; position: absolute; inset: -3px; z-index: -1; border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink), var(--gold), var(--violet), var(--aqua));
+}
+.avatar:hover { transform: scale(1.06); }
 .btn {
   border: 0; border-radius: 10px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
 }
 .btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.94); }
+.nav-btn:active { transform: scale(.96); }
+.account-card:active { transform: scale(.97); }
+.card:active { transform: scale(.99); }
 .btn-primary {
   background: linear-gradient(100deg, var(--pink), var(--violet), var(--aqua)); background-size: 220% auto;
   color: #fff; box-shadow: 0 6px 18px rgba(121,85,232,.35); animation: c360-gradient-shift 5s ease infinite;
@@ -145,7 +158,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Segoe 
 
 .reason { background: #f7f8fc; padding: 10px 12px; border-radius: 9px; color: #5d6880; font-size: 12.5px; margin-top: 8px; }
 .skill { display: inline-block; background: #f3f5fa; padding: 4px 9px; border-radius: 7px; font-size: 11px; color: #58647a; margin: 2px 3px 0 0; }
-.callout { background: #effaf6; border: 1px solid #d4f0e4; color: #27674f; padding: 12px; border-radius: 10px; font-size: 12.5px; }
+.callout { background: #effaf6; border: 1px solid #d4f0e4; color: #27674f; padding: 12px; border-radius: 10px; font-size: 12.5px; animation: c360-fadein .25s ease both; margin-bottom: 14px; }
+.callout-error { background: #fff0f1; border-color: #f5c6cb; color: #a3313f; font-weight: 600; }
 .banner {
   background: linear-gradient(120deg, #261b4b, #51409a, #7955e8, #ff4f87); background-size: 300% 300%;
   animation: c360-gradient-shift 9s ease infinite; color: #fff; border-radius: 16px; padding: 16px 20px;
@@ -305,3 +319,15 @@ h2 { font-size: 16px; margin: 0 0 10px; }
   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.18); color: #e8ecf5;
 }
 .people-page .btn-ghost.btn-arcade:hover { border-color: var(--pink); }
+
+@keyframes c360-like-burst {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  25% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  60% { transform: translate(-50%, -50%) scale(.95); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+.like-burst {
+  position: absolute; top: 45%; left: 50%; font-size: 96px; z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 0 24px rgba(69,212,202,.85)) drop-shadow(0 4px 14px rgba(0,0,0,.4));
+  animation: c360-like-burst .7s cubic-bezier(.17,.89,.32,1.49) forwards;
+}

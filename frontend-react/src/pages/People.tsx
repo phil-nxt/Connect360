@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import type { Employee, Match } from '../types'
 import { MatchRing } from '../components/Widgets'
@@ -16,6 +16,9 @@ export function People({ employee }: { employee: Employee }) {
   const [note, setNote] = useState('')
   const [drag, setDrag] = useState<DragState>(null)
   const [exit, setExit] = useState<'left' | 'right' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [burst, setBurst] = useState(false)
+  const lastTapRef = useRef(0)
 
   useEffect(() => {
     setIndex(0)
@@ -45,15 +48,28 @@ export function People({ employee }: { employee: Employee }) {
     setSentIds((prev) => new Set(prev).add(person.employee_id))
   }
 
-  const swipeRight = () => {
+  const triggerBurst = () => {
+    setBurst(true)
+    setTimeout(() => setBurst(false), 700)
+  }
+
+  const swipeRight = async () => {
     if (!current || exit) return
+    setError(null)
     setExit('right')
-    connect(current)
-    setTimeout(advance, 220)
+    try {
+      await connect(current)
+      setTimeout(advance, 220)
+    } catch {
+      setError('Could not send connection request. Please try again.')
+      setExit(null)
+      setDrag(null)
+    }
   }
 
   const swipeLeft = () => {
     if (!current || exit) return
+    setError(null)
     setExit('left')
     setTimeout(advance, 220)
   }
@@ -80,7 +96,18 @@ export function People({ employee }: { employee: Employee }) {
     if (!drag || exit) return
     if (drag.axis === 'x' && drag.dx > SWIPE_THRESHOLD) swipeRight()
     else if (drag.axis === 'x' && drag.dx < -SWIPE_THRESHOLD) swipeLeft()
-    else setDrag(null)
+    else {
+      const isTap = !drag.axis && Math.abs(drag.dx) < 6 && Math.abs(drag.dy) < 6
+      if (isTap) {
+        const now = Date.now()
+        if (now - lastTapRef.current < 300 && !sentIds.has(current?.employee_id ?? -1)) {
+          triggerBurst()
+          swipeRight()
+        }
+        lastTapRef.current = now
+      }
+      setDrag(null)
+    }
   }
 
   const activeDx = drag?.axis === 'x' ? drag.dx : 0
@@ -100,9 +127,15 @@ export function People({ employee }: { employee: Employee }) {
         <h1>Swipe to Connect</h1>
         <p className="muted">
           Explainable, deterministic matches — nothing becomes an active connection until the other
-          person accepts. Drag the card right to connect, left to skip.
+          person accepts. Drag the card right to connect, left to skip, or double-tap to connect instantly.
         </p>
       </div>
+
+      {error && (
+        <div className="callout callout-error" role="alert">
+          ⚠ {error}
+        </div>
+      )}
 
       {!current ? (
         <div className="card holo-card">
@@ -137,6 +170,8 @@ export function People({ employee }: { employee: Employee }) {
               <span className="holo-corner tr" />
               <span className="holo-corner bl" />
               <span className="holo-corner br" />
+
+              {burst && <div className="like-burst">⚡</div>}
 
               {dragIntent && (
                 <div className={`swipe-stamp ${dragIntent}`} style={{ opacity: intentStrength }}>
